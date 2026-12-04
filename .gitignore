@@ -72,3 +72,6 @@ Thumbs.db
 # Agent worktrees
 .worktrees/
 .claude/worktrees/
+
+# Map render output
+/src/assets/game/map/worldmap.webp
