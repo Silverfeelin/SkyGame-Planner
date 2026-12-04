@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, OnDe
 import { ActivatedRoute, ParamMap, RouterLink } from '@angular/router';
 import { MatIcon } from '@angular/material/icon';
 import { CostHelper } from '@app/helpers/cost-helper';
-import { NodeHelper } from '@app/helpers/node-helper';
+import { TreeHelper } from '@app/helpers/tree-helper';
 import { SubscriptionBag } from '@app/helpers/subscription-bag';
 import { DataService } from '@app/services/data.service';
 import { EventService } from '@app/services/event.service';
@@ -53,14 +53,10 @@ export class RealmComponent implements OnInit, OnDestroy {
   seasonSpiritCount = 0;
   seasonGuideCount = 0;
 
-  tier1Cost: ICost = {};
-  tier1Spent: ICost = {};
-  tier1Remaining: ICost = {};
-  tier1Pct: ICost = {};
-  tier2Cost: ICost = {};
-  tier2Spent: ICost = {};
-  tier2Remaining: ICost = {};
-  tier2Pct: ICost = {};
+  cost: ICost = {};
+  spent: ICost = {};
+  remaining: ICost = {};
+  pct: ICost = {};
 
   visibleRealms: ReadonlyArray<IRealm> = [];
 
@@ -79,7 +75,7 @@ export class RealmComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this._subscriptions.add(this._eventService.itemToggled.subscribe(() => this.calculateTierCosts()));
+    this._subscriptions.add(this._eventService.itemToggled.subscribe(() => this.calculateCosts()));
   }
 
   ngOnDestroy(): void {
@@ -143,35 +139,23 @@ export class RealmComponent implements OnInit, OnDestroy {
       this.spirits.push({ spirit: this.realm.elder, tree: this.realm.elder.treeRevisions?.at(-1) || this.realm.elder.tree! });
     }
 
-    this.calculateTierCosts();
+    this.calculateCosts();
     this._changeDetectorRef.markForCheck();
   }
 
-  private calculateTierCosts(): void {
-    this.tier1Cost = {}; this.tier1Spent = {}; this.tier1Remaining = {};
-    this.tier2Cost = {}; this.tier2Spent = {}; this.tier2Remaining = {};
+  private calculateCosts(): void {
+    this.cost = {}; this.spent = {}; this.remaining = {};
 
     this.spirits.forEach(data => {
       if (data.spirit.type === 'Elder') { return; }
-      this.addTierCosts(data.tree);
+      for (const node of TreeHelper.getNodes(data.tree)) {
+        CostHelper.add(this.cost, node);
+        CostHelper.add(node.unlocked || node.item?.unlocked ? this.spent : this.remaining, node);
+      }
     });
 
-    this.tier1Pct = CostHelper.percentage(this.tier1Spent, this.tier1Cost);
-    this.tier2Pct = CostHelper.percentage(this.tier2Spent, this.tier2Cost);
+    this.pct = CostHelper.percentage(this.spent, this.cost);
 
     this._changeDetectorRef.markForCheck();
-  }
-
-  private addTierCosts(tree: ISpiritTree): void {
-    if (!tree?.node) { return; }
-    for (const node of NodeHelper.allTier(tree.node)) {
-      if (typeof node.tier !== 'number') { continue; }
-      const cost = node.tier < 2 ? this.tier1Cost : this.tier2Cost;
-      const remaining = node.tier < 2 ? this.tier1Remaining : this.tier2Remaining;
-      const spent = node.tier < 2 ? this.tier1Spent : this.tier2Spent;
-
-      CostHelper.add(cost!, node);
-      node.unlocked || node.item?.unlocked ? CostHelper.add(spent!, node) : CostHelper.add(remaining!, node);
-    }
   }
 }

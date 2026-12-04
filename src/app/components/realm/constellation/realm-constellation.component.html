@@ -13,7 +13,7 @@
             [style.top.%]="icon.position[1]"
             [skyTooltip]="icon.spirit.name" [attr.aria-label]="icon.spirit.name"
             (click)="onSpiritClick(icon.spirit)">
-            <img [src]="completed() ? '/assets/game/items/flag.webp' : '/assets/game/items/flag_q.webp'" alt="" />
+            <svg viewBox="0 0 300 300" aria-hidden="true"><use [attr.href]="completed() ? '/assets/icons/icons.svg#flag' : '/assets/icons/icons.svg#flag-q'"></use></svg>
           </button>
         } @else {
           <button
@@ -45,18 +45,18 @@
         <mat-icon>chevron_right</mat-icon>
       </button>
     }
-  </div>
 
-  @if (constellationRealms().length > 1) {
-    <div class="atmos-realm-constellation__dots">
-      @for (r of constellationRealms(); track r.guid; let i = $index) {
-        <button
-          type="button"
-          class="atmos-realm-constellation__dot"
-          [class.is-active]="i === realmIndex()"
-          [skyTooltip]="r.name" [attr.aria-label]="r.name"
-          (click)="jumpTo(i)"></button>
-      }
-    </div>
-  }
+    @if (constellationRealms().length > 1) {
+      <div class="atmos-realm-constellation__dots">
+        @for (r of constellationRealms(); track r.guid; let i = $index) {
+          <button
+            type="button"
+            class="atmos-realm-constellation__dot"
+            [class.is-active]="i === realmIndex()"
+            [skyTooltip]="r.name" [attr.aria-label]="r.name"
+            (click)="jumpTo(i)"></button>
+        }
+      </div>
+    }
+  </div>
 </div>

@@ -71,8 +71,17 @@
   width: 10%;
   height: 10%;
 
-  &.is-completed img {
-    filter: drop-shadow(0 0 6px var(--atmos-good));
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    // Dark red outline + glow of the original icon.
+    filter: drop-shadow(0 0 1px #734249) drop-shadow(0 0 1px #734249) drop-shadow(0 0 2px #734249);
+  }
+
+  &.is-completed svg {
+    filter: drop-shadow(0 0 1px #734249) drop-shadow(0 0 1px #734249) drop-shadow(0 0 2px #734249)
+      drop-shadow(0 0 6px var(--atmos-good));
   }
 }
 
@@ -111,9 +120,20 @@
   &--right { right: 8px; mat-icon { transform: translateX(2px); } }
 }
 
+// Pill over the bottom of the constellation, styled like the scroll buttons so it stands out from the art.
 .atmos-realm-constellation__dots {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
   display: flex;
-  gap: 4px;
+  gap: 2px;
+  padding: 0 6px;
+  border-radius: var(--atmos-radius-pill);
+  border: var(--atmos-card-border);
+  background: var(--atmos-card-bg);
+  backdrop-filter: var(--atmos-blur-soft);
+  -webkit-backdrop-filter: var(--atmos-blur-soft);
 }
 
 // The button is the click target; the visible dot is drawn inside it.
@@ -131,17 +151,18 @@
 
   &::before {
     content: '';
-    width: 12px;
-    height: 12px;
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
-    background: var(--atmos-text-mute);
-    transition: background var(--atmos-transition), transform var(--atmos-transition);
+    background: rgba(255, 255, 255, 0.4);
+    transition: background var(--atmos-transition), transform var(--atmos-transition), box-shadow var(--atmos-transition);
   }
 
-  &:hover::before { background: var(--atmos-text-dim); }
+  &:hover::before { background: rgba(255, 255, 255, 0.75); }
 
   &.is-active::before {
     background: var(--atmos-accent);
+    box-shadow: 0 0 6px var(--atmos-accent);
     transform: scale(1.3);
   }
 
