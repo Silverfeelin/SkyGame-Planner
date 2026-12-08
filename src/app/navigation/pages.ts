@@ -88,6 +88,7 @@ export const PAGES = {
   shopLoyalty:      { label: 'Loyalty Store', link: '/shop/loyalty', icon: 'loyalty', search: { name: 'Shops - Loyalty Store', text: 'Loyalty Store' } },
   shopNesting:      { label: 'Nesting Workshop', link: '/shop/nesting', icon: 'chair', search: { name: 'Shops - Nesting Workshop', text: 'Nesting Workshop' } },
   shopOffice:       { label: 'Secret Area', link: '/shop/office', icon: 'business', search: { name: 'Shops - Office', text: 'Office' } },
+  shopPearl:        { label: 'Pearl Village', link: '/shop/pearl', icon: 'sailing', search: { name: 'Shops - Pearl Village', text: 'Pearl Village' } },
   shopPrairie:      { label: 'Prairie Heights', link: '/shop/prairieheights', icon: 'toys', search: { name: 'Shops - Prairie Heights', text: 'Prairie Heights' } },
   shopWonderland:   { label: 'Wonderland Café', link: '/shop/wonderland-cafe', icon: 'local_cafe', search: { name: 'Shops - Wonderland Café', text: 'Wonderland Café' } },
   wikiShops:        { label: 'Wiki - Premium Candle Shop', link: `${WIKI}/Premium_Candle_Shop`, icon: 'open_in_new', external: true, search: false },
@@ -142,7 +143,7 @@ export const SECTIONS = {
   season:      { label: 'Seasons', link: '/season', icon: 'ac_unit', pages: ['seasons', 'seasonOptimizer', 'seasonCalculator', 'wikiSeasons', 'eventCalendar'] },
   event:       { label: 'Events', link: '/event', icon: 'celebration', match: ['/event-instance'], pages: ['events', 'eventHistory', 'eventCalculator', 'wikiEvents', 'eventCalendar'] },
   shop:        { label: 'Shops', link: '/shop', icon: 'shopping_cart', pages: [
-    'shops', 'shopEvent', 'shopCinema', 'shopConcertHall', 'shopHarmonyHall', 'shopLoyalty', 'shopNesting', 'shopOffice', 'shopPrairie', 'shopWonderland',
+    'shops', 'shopEvent', 'shopCinema', 'shopConcertHall', 'shopHarmonyHall', 'shopLoyalty', 'shopNesting', 'shopOffice', 'shopPearl', 'shopPrairie', 'shopWonderland',
     'wikiShops'
   ] },
   friend:      { label: 'Friends', link: '/friend', icon: 'people', pages: [] },

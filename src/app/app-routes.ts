@@ -56,6 +56,7 @@ import { ShopEventStoreComponent } from './components/shop/event/shop-event-stor
 import { ShopHarmonyHallComponent } from './components/shop/harmony/shop-harmony-hall.component';
 import { ShopNestingComponent } from './components/shop/nesting/shop-nesting.component';
 import { ShopOfficeComponent } from './components/shop/office/shop-office.component';
+import { ShopPearlComponent } from './components/shop/pearl/shop-pearl.component';
 import { ShopLoyaltyComponent } from './components/shop/loyalty/shop-loyalty.component';
 import { ShopPrairieHeightsComponent } from './components/shop/prairie-heights/shop-prairie-heights.component';
 import { ShopWonderlandComponent } from './components/shop/wonderland-cafe/shop-wonderland.component';
@@ -217,6 +218,7 @@ export const routes: Routes = [
           { path: 'loyalty',         component: ShopLoyaltyComponent,     title: title('Loyalty Store') },
           { path: 'nesting',         component: ShopNestingComponent,     title: title('Nesting Workshop') },
           { path: 'office',          component: ShopOfficeComponent,      title: title('Office') },
+          { path: 'pearl',           component: ShopPearlComponent,       title: title('Pearl Village') },
           { path: 'prairieheights',  component: ShopPrairieHeightsComponent, title: title('Prairie Heights') },
           { path: 'wonderland-cafe', component: ShopWonderlandComponent,  title: title('Wonderland Cafe') },
         ]

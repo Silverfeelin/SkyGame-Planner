@@ -51,6 +51,11 @@ const VENUES: ReadonlyArray<IVenue> = [
     description: 'Only available with a certain cape or during some events. Accessed through the Vault of Knowledge.'
   },
   {
+    link: '/shop/pearl',
+    title: 'Pearl Village',
+    description: 'Introduced in the Season of Pearl. Accessed by the left boat from The Outer Bailey dock.'
+  },
+  {
     link: '/shop/prairieheights',
     title: 'Prairie Heights',
     description: 'Kite shop introduced during Days of Color in 2026. Accessed through Prairie Village (8-player puzzle).'

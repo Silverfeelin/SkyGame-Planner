@@ -1,0 +1,26 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--atmos-gap);
+}
+
+.atmos-shop-pearl__section {
+  display: flex;
+  flex-direction: column;
+}
+
+.atmos-shop-pearl__section-header {
+  padding: var(--atmos-pad-compact) var(--atmos-pad) 0.5rem;
+  color: var(--atmos-text);
+  text-shadow: var(--atmos-text-shadow);
+}
+
+.atmos-shop-pearl__section-body {
+  padding-top: 12px;
+}
+
+.atmos-shop-pearl__iap-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  gap: var(--atmos-gap);
+}

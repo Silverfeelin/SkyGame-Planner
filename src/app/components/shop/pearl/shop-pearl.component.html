@@ -1,0 +1,55 @@
+<app-section-quick-actions section="shop" />
+
+<header class="atmos-page__header">
+  <h1 class="atmos-page__title">Pearl Village</h1>
+  <div class="atmos-page__header-actions">
+    <a class="atmos-btn atmos-btn--sm" href="https://sky-children-of-the-light.fandom.com/wiki/Season_of_Pearl" target="_blank" rel="noopener">
+      <mat-icon>open_in_new</mat-icon>
+      <span>Wiki</span>
+    </a>
+  </div>
+</header>
+
+<div class="atmos-page__intro">
+  <p class="atmos-paragraph">
+    Introduced in the Season of Pearl. The Pearl can be bought on the docked boat in
+    @if (area) {
+      <a class="atmos-text-link" [routerLink]="['/area', area.guid]">{{ area.name }}</a>
+    } @else {
+      Pearl Village
+    }, after completing the Season quests.
+
+  </p>
+</div>
+
+@if (igcShops.length) {
+  <section class="atmos-card atmos-shop-pearl__section">
+    <header class="atmos-shop-pearl__section-header">
+      <h2 class="atmos-section__title">In-game currency</h2>
+    </header>
+    <div class="atmos-card__body atmos-shop-pearl__section-body">
+      <app-shop-item-lists [shops]="igcShops" [highlightNode]="highlightNode()" />
+    </div>
+  </section>
+}
+
+@if (iapShops.length) {
+  <section class="atmos-card atmos-shop-pearl__section">
+    <header class="atmos-shop-pearl__section-header">
+      <h2 class="atmos-section__title">In-app purchases</h2>
+    </header>
+    <div class="atmos-card__body atmos-shop-pearl__section-body">
+      <div class="atmos-shop-pearl__iap-grid">
+        @for (shop of iapShops; track shop.guid) {
+          @for (iap of shop.iaps; track iap.guid) {
+            <app-iap-card
+              [iap]="iap"
+              [highlightIap]="highlightIap()"
+              (purchasedToggle)="togglePurchased(iap)"
+              (giftedToggle)="toggleGifted(iap)"></app-iap-card>
+          }
+        }
+      </div>
+    </div>
+  </section>
+}
