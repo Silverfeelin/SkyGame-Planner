@@ -1,6 +1,7 @@
 /**
  * The contents of this file are based on the original work by Plutoy (https://github.com/PlutoyDev).
  * Very slight modifications were made to be able to use the code in this project.
+ * Synced with upstream commit a91bb5fc49b97edf316c0aa3568dd90574e77f04 (2026-12-08).
  * Sources:
  * - https://raw.githubusercontent.com/PlutoyDev/sky-shards/production/src/data/shard.ts
  * - https://github.com/PlutoyDev/sky-shards/blob/production/src/i18n/en.json
@@ -13,10 +14,8 @@ import { DateTime, Duration } from 'luxon';
 // const earlySkyOffset = Duration.fromObject({ minutes: -32, seconds: -10 }); //after start
 // const eruptionOffset = Duration.fromObject({ minutes: 7 }); //after start
 const landOffset = Duration.fromObject({ minutes: 8, seconds: 40 }); //after start
-const endOffset = Duration.fromObject({ hours: 4 }); //after start
-
-const blackShardInterval = Duration.fromObject({ hours: 8 });
-const redShardInterval = Duration.fromObject({ hours: 6 });
+const blackShardEndOffset = Duration.fromObject({ hours: 4 }); //after start
+const redShardEndOffset = Duration.fromObject({ hours: 3 }); //after start
 
 const realms = ['prairie', 'forest', 'valley', 'wasteland', 'vault'] as const;
 type Areas = keyof Translation['skyMaps'];
@@ -47,66 +46,74 @@ type Translation = {
 
 interface ShardConfig {
   noShardWkDay: number[];
-  offset: Duration;
-  interval: Duration;
   // maps: [string, string, string, string, string];
   maps: [Areas, Areas, Areas, Areas, Areas];
   defRewardAC?: number;
+  startOffsets: Duration[];
+  endOffset: Duration;
 }
 
 const shardsInfo = [
   {
     noShardWkDay: [6, 7], //Sat;Sun
-    interval: blackShardInterval,
-    offset: Duration.fromObject({
-      hours: 1,
-      minutes: 50,
-    }),
     // maps: ['Butterfly Field', 'Forest Brook', 'Ice Rink', 'Broken Temple', 'Starlight Desert'],
     maps: ['prairie.butterfly', 'forest.brook', 'valley.rink', 'wasteland.temple', 'vault.starlight'],
+    startOffsets: [
+      Duration.fromObject({ hours: 1, minutes: 50 }),
+      Duration.fromObject({ hours: 9, minutes: 50 }),
+      Duration.fromObject({ hours: 17, minutes: 50 }),
+    ],
+    endOffset: blackShardEndOffset,
   },
   {
     noShardWkDay: [7, 1], //Sun;Mon
-    interval: blackShardInterval,
-    offset: Duration.fromObject({
-      hours: 2,
-      minutes: 10,
-    }),
     // maps: ['Village Islands', 'Boneyard', 'Ice Rink', 'Battlefield', 'Starlight Desert'],
     maps: ['prairie.village', 'forest.boneyard', 'valley.rink', 'wasteland.battlefield', 'vault.starlight'],
+    startOffsets: [
+      Duration.fromObject({ hours: 2, minutes: 10 }),
+      Duration.fromObject({ hours: 10, minutes: 10 }),
+      Duration.fromObject({ hours: 18, minutes: 10 }),
+    ],
+    endOffset: blackShardEndOffset,
   },
   {
     noShardWkDay: [1, 2], //Mon;Tue
-    interval: redShardInterval,
-    offset: Duration.fromObject({
-      hours: 7,
-      minutes: 40,
-    }),
     // maps: ['Cave', 'Forest Garden', 'Village of Dreams', 'Graveyard', 'Jellyfish Cove'],
     maps: ['prairie.cave', 'forest.end', 'valley.dreams', 'wasteland.graveyard', 'vault.jelly'],
     defRewardAC: 2,
+    startOffsets: [
+      Duration.fromObject({ hours: 1, minutes: 30 }),
+      Duration.fromObject({ hours: 7, minutes: 30 }),
+      Duration.fromObject({ hours: 13, minutes: 30 }),
+      Duration.fromObject({ hours: 19, minutes: 30 }),
+    ],
+    endOffset: redShardEndOffset,
   },
   {
     noShardWkDay: [2, 3], //Tue;Wed
-    interval: redShardInterval,
-    offset: Duration.fromObject({
-      hours: 2,
-      minutes: 20,
-    }),
     // maps: ['Bird Nest', 'Treehouse', 'Village of Dreams', 'Crabfield', 'Jellyfish Cove'],
     maps: ['prairie.bird', 'forest.tree', 'valley.dreams', 'wasteland.crab', 'vault.jelly'],
     defRewardAC: 2.5,
+    startOffsets: [
+      Duration.fromObject({ hours: 2, minutes: 20 }),
+      Duration.fromObject({ hours: 8, minutes: 20 }),
+      Duration.fromObject({ hours: 14, minutes: 20 }),
+      Duration.fromObject({ hours: 19, minutes: 20 }),
+    ],
+    endOffset: redShardEndOffset,
   },
   {
     noShardWkDay: [3, 4], //Wed;Thu
-    interval: redShardInterval,
-    offset: Duration.fromObject({
-      hours: 3,
-      minutes: 30,
-    }),
     // maps: ['Sanctuary Island', 'Elevated Clearing', 'Hermit valley', 'Forgotten Ark', 'Jellyfish Cove'],
     maps: ['prairie.island', 'forest.sunny', 'valley.hermit', 'wasteland.ark', 'vault.jelly'],
     defRewardAC: 3.5,
+    startOffsets: [
+      Duration.fromObject({ hours: 3, minutes: 30 }),
+      Duration.fromObject({ hours: 9, minutes: 30 }),
+      Duration.fromObject({ hours: 15, minutes: 30 }),
+      Duration.fromObject({ hours: 19, minutes: 30 }),
+    ],
+    endOffset: redShardEndOffset,
   },
 ] satisfies ShardConfig[];
 
@@ -146,18 +153,18 @@ export function getShardInfo(date: DateTime) {
   const isRed = dayOfMth % 2 === 1;
   const realmIdx = (dayOfMth - 1) % 5;
   const infoIndex = (dayOfMth % 2 === 1 ? (((dayOfMth - 1) / 2) % 3) + 2 : (dayOfMth / 2) % 2);
-  const { noShardWkDay, interval, offset, maps, defRewardAC } = shardsInfo[infoIndex];
+  const { noShardWkDay, maps, defRewardAC, startOffsets, endOffset } = shardsInfo[infoIndex];
   const hasShard = !noShardWkDay.includes(dayOfWk);
   const map = maps[realmIdx];
   const rewardAC = isRed ? overrideRewardAC[map] ?? defRewardAC : undefined;
   const numVarient = numMapVarients[map as keyof typeof numMapVarients] ?? 1;
-  let firstStart = today.plus(offset);
+  let startFrom = today;
   //Detect timezone changed, happens on Sunday, shardInfoIdx is 2,3 or 4. Offset > 2hrs
-  if (dayOfWk === 7 && today.isInDST !== firstStart.isInDST) {
-    firstStart = firstStart.plus({ hours: firstStart.isInDST ? -1 : 1 });
+  if (dayOfWk === 7 && today.isInDST !== today.endOf('day').isInDST) {
+    startFrom = startFrom.plus({ hours: today.endOf('day').isInDST ? -1 : 1 });
   }
-  const occurrences = Array.from({ length: 3 }, (_, i) => {
-    const start = firstStart.plus(interval.mapUnits(x => x * i));
+  const occurrences = startOffsets.map(offset => {
+    const start = startFrom.plus(offset);
     const land = start.plus(landOffset);
     const end = start.plus(endOffset);
     return { start, land, end };
@@ -166,9 +173,8 @@ export function getShardInfo(date: DateTime) {
     date,
     isRed,
     hasShard,
-    offset,
-    interval,
-    lastEnd: occurrences[2].end,
+    offset: startOffsets[0],
+    lastEnd: occurrences[occurrences.length - 1].end,
     realm: realms[realmIdx],
     map,
     numVarient,
