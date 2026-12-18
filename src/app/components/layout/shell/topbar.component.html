@@ -1,6 +1,9 @@
 <header class="atmos-topbar">
   <button class="atmos-topbar__button atmos-focus-ring" type="button" (click)="toggleDrawer()" aria-label="Menu">
     <mat-icon>menu</mat-icon>
+    @if (news.hasUnread()) {
+      <span class="atmos-unread-dot" aria-hidden="true"></span>
+    }
   </button>
   <button
     class="atmos-topbar__button atmos-focus-ring"
@@ -49,6 +52,9 @@
               <mat-icon>{{ item.icon }}</mat-icon>
             }
             <span>{{ item.label }}</span>
+            @if (item.id === 'news' && news.hasUnread()) {
+              <span class="atmos-unread-dot atmos-unread-dot--inline" aria-label="New updates"></span>
+            }
           </a>
         }
       }

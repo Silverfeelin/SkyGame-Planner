@@ -55,8 +55,14 @@
 }
 
 .atmos-nav-item--small {
+  position: relative;
   padding: 7px 6px;
   color: var(--atmos-text-mute);
+
+  .atmos-unread-dot {
+    top: 6px;
+    left: 22px;
+  }
 }
 
 .atmos-nav-item--toggle {

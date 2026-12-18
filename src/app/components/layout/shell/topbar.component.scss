@@ -14,6 +14,7 @@
 }
 
 .atmos-topbar__button {
+  position: relative;
   background: transparent;
   border: 0;
   color: var(--atmos-text);
@@ -79,6 +80,17 @@
   gap: 2px;
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+
+.atmos-topbar__button .atmos-unread-dot {
+  top: 3px;
+  right: 3px;
+}
+
+.atmos-drawer__item .atmos-unread-dot--inline {
+  position: static;
+  margin-left: auto;
+  flex-shrink: 0;
 }
 
 .atmos-drawer__item {

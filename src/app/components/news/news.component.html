@@ -12,7 +12,24 @@
 </div>
 
 <div class="atmos-news__list">
-  <app-foldable-card [title]="'June - October 2026'">
+  <app-foldable-card [title]="'November - December 2026'">
+    <ul class="atmos-news__changes">
+      <li>
+        The outfit vault has been removed in favor of the integration with That Sky Collection (TSC).<br/>
+        Cosmetic item pages like to TSC and the outfit request tool will automatically search for matches on TSC.<br/>
+        You can also send outfits directly from TSC to the Sky Planner to save it as a collection.
+      </li>
+      <li>Reworked the realm constellation layout after the constellation spirits changed to friendship tiers.</li>
+      <li>Added the permanent <a class="atmos-text-link" routerLink="/shop/pearl">Pearl Village</a> shop page.</li>
+      <li>The <a class="atmos-text-link" routerLink="/item/goals">Goals</a> planner supports a savings goal so you can keep a stash of candles ready for an unknown goal, like a traveling spirit.</li>
+      <li>Updated the shard prediction helper, thanks to the updates made to the <a href="https://sky-shards.pages.dev/en" target="_blank" rel="noopener" class="atmos-text-link">Sky Shards</a> website.</li>
+      <li><a class="atmos-text-link" routerLink="/quick-start">Quick start</a> can now remove items you've already marked as well. Keep in mind</li>
+      <li>A new Feast 2026 theme, a preview for new themes on the dashboard, and an <i>Animation</i> toggle in the <a class="atmos-text-link" routerLink="/settings">Settings</a> to turn off the snow.</li>
+      <li>When this page is updated, the menu will show a small dot next to "What's new" to indicate there are new changes for you to have a look at.</li>
+    </ul>
+  </app-foldable-card>
+
+  <app-foldable-card [title]="'June - October 2026'" [folded]="true">
     <ul class="atmos-news__changes">
       <li>Sky Planner has a brand new look!</li>
       <li>The items overview has been split into an <a class="atmos-text-link" routerLink="/item/grid">Item grid</a> and a sortable <a class="atmos-text-link" routerLink="/item/table">Item table</a>.</li>

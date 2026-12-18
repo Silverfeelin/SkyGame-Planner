@@ -3,6 +3,7 @@ import { Location } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { MatIcon } from '@angular/material/icon';
 import { NavigationService } from '@app/navigation/navigation.service';
+import { NewsService } from '@app/services/news.service';
 import { NavTreeComponent } from './nav-tree.component';
 
 @Component({
@@ -15,6 +16,7 @@ import { NavTreeComponent } from './nav-tree.component';
 export class TopbarComponent {
   private readonly location = inject(Location);
   readonly nav = inject(NavigationService);
+  readonly news = inject(NewsService);
 
   readonly drawerOpen = signal(false);
 

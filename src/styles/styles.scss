@@ -1127,6 +1127,17 @@ a.atmos-link:focus-visible {
   text-overflow: ellipsis;
 }
 
+/* Unread marker; the parent is `position: relative` and positions the dot. */
+.atmos-unread-dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--atmos-accent);
+  box-shadow: 0 0 0 2px var(--atmos-surface, transparent);
+  pointer-events: none;
+}
+
 .atmos-nav-item__img {
   display: block;
   width: 24px;
