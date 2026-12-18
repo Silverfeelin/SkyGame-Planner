@@ -1,0 +1,50 @@
+/* `contents` so the dashboard's flex gap isn't claimed once the strip is hidden. */
+:host {
+  display: contents;
+}
+
+.atmos-theme-promo {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px 6px 6px;
+  position: sticky;
+  top: calc(var(--atmos-sticky-top) + var(--atmos-main-pad-y, 0px));
+  z-index: 3;
+}
+
+.atmos-theme-promo__thumb {
+  flex: none;
+  width: 56px;
+  height: 32px;
+  border-radius: var(--atmos-radius-sm);
+  background-size: cover;
+  background-position: center;
+}
+
+.atmos-theme-promo__text {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  color: var(--atmos-text-dim);
+  font-size: var(--atmos-fs-sm);
+  line-height: 1.3;
+
+  strong {
+    color: var(--atmos-text);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+}
+
+.atmos-theme-promo__actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+
+  mat-icon {
+    width: 18px;
+    height: 18px;
+  }
+}

@@ -191,6 +191,11 @@
           <button type="button" class="atmos-btn" [class.atmos-btn--active]="overrides().vignette !== false" (click)="toggleVignette()">
             <mat-icon>{{ overrides().vignette !== false ? 'check_box' : 'check_box_outline_blank' }}</mat-icon> Vignette
           </button>
+          <button type="button" class="atmos-btn" [class.atmos-btn--active]="themeEffect() && overrides().effects !== false"
+            [disabled]="!themeEffect()" (click)="toggleEffects()"
+            [title]="themeEffect() ? '' : 'This theme has no animation'">
+            <mat-icon>{{ themeEffect() && overrides().effects !== false ? 'check_box' : 'check_box_outline_blank' }}</mat-icon> Animation
+          </button>
         </div>
 
         <div class="atmos-settings__label">

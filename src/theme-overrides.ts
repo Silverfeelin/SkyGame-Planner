@@ -10,6 +10,7 @@ export interface IThemeOverrides {
   bgBrightness?: number;
   bgBlur?: number;
   vignette?: boolean;
+  effects?: boolean;
   density?: string;
   fontSize?: string;
   menu?: string;
@@ -67,6 +68,7 @@ export const backgroundImages: Array<INamedOption> = [
   { name: 'Days of Color', value: 'color2024' },
   { name: 'Days of Feast 2023', value: 'feast2023' },
   { name: 'Days of Feast 2024', value: 'feast2024' },
+  { name: 'Days of Feast 2026', value: 'feast2026' },
   { name: 'Days of Fortune', value: 'fortune2024' },
   { name: 'Days of Love', value: 'love2024' },
   { name: 'Fireworks', value: 'firework' },
@@ -122,6 +124,26 @@ export const clearThemeOverrides = (): void => {
   saveThemeOverrides({});
 };
 
+/** Overrides that only change geometry, navigation or animation, so they suit any theme. */
+const layoutOverrideKeys: ReadonlyArray<ThemeOverrideKey> = ['density', 'fontSize', 'menu', 'effects'];
+
+const pickLayoutOverrides = (overrides: IThemeOverrides): IThemeOverrides => {
+  const layout: IThemeOverrides = {};
+  for (const key of layoutOverrideKeys) {
+    if (overrides[key] !== undefined) { (layout as Record<string, unknown>)[key] = overrides[key]; }
+  }
+  return layout;
+};
+
+/** Shows the theme's own colours and background without touching what is stored. */
+export const previewWithoutColourOverrides = (): void => {
+  applyThemeOverrides(pickLayoutOverrides(getThemeOverrides()));
+};
+
+export const clearColourOverrides = (): void => {
+  saveThemeOverrides(pickLayoutOverrides(getThemeOverrides()));
+};
+
 /** Value currently in effect for a slider, whether from an override or the theme. */
 export const getEffectiveSliderValue = (slider: IThemeSlider): number => {
   const raw = getComputedStyle(document.documentElement).getPropertyValue(slider.cssVar);
@@ -163,6 +185,13 @@ const applyThemeOverrides = (overrides: IThemeOverrides): void => {
     root.style.setProperty('--atmos-vignette-alpha', '0');
   } else {
     root.style.removeProperty('--atmos-vignette-alpha');
+  }
+
+  // Only "off" is stored; on means the theme's own effect, if it has one.
+  if (overrides.effects === false) {
+    root.setAttribute('data-effects', 'off');
+  } else {
+    root.removeAttribute('data-effects');
   }
 
   if (overrides.density) {

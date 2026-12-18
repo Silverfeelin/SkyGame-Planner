@@ -20,6 +20,9 @@
     <div class="atmos-shell">
       <div class="atmos-bg" aria-hidden="true"></div>
       <div class="atmos-vignette" aria-hidden="true"></div>
+      @if (effect() === 'snow') {
+        <app-snow-effect></app-snow-effect>
+      }
       <app-topbar class="atmos-topbar-slot"></app-topbar>
       <app-sidebar class="atmos-sidebar-slot"></app-sidebar>
       <main class="atmos-main">

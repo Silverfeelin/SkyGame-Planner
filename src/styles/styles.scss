@@ -1188,6 +1188,12 @@ a.atmos-link:focus-visible {
   --atmos-bg-image: url(/assets/game/background/feast2024.webp);
 }
 
+:root[data-theme="feast"] {
+  --atmos-hue: 265;
+  --atmos-chroma: 0.9;
+  --atmos-bg-image: url(/assets/game/background/feast2026.webp);
+}
+
 :root[data-theme="pearl"] {
   --atmos-hue: 260;
   --atmos-bg-brightness: 100%;

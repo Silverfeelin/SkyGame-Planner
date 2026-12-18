@@ -4,6 +4,7 @@ import { GuardResult, NavigationEnd, Router, UrlTree, RouterOutlet, RouterLink }
 import { Observable, SubscriptionLike, delay, filter, forkJoin, of } from 'rxjs';
 import { canActivateData } from 'src/app/guards/can-activate-data';
 import { canActivateStorage } from 'src/app/guards/can-activate-storage';
+import { getActiveEffect } from 'src/themes';
 import { DataService, ITrackables } from 'src/app/services/data.service';
 import { StorageService } from 'src/app/services/storage.service';
 import { IStorageEvent, StorageEventType } from 'src/app/services/storage/storage-provider.interface';
@@ -13,6 +14,7 @@ import { OverlayComponent } from "../overlay/overlay.component";
 import { TopbarComponent } from '@app/components/layout/shell/topbar.component';
 import { SidebarComponent } from '@app/components/layout/shell/sidebar.component';
 import { FooterComponent } from '@app/components/layout/shell/footer.component';
+import { SnowEffectComponent } from '@app/components/layout/effects/snow-effect.component';
 
 @Component({
     selector: 'app-main-layout',
@@ -20,7 +22,7 @@ import { FooterComponent } from '@app/components/layout/shell/footer.component';
     styleUrl: './main-layout.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'atmospheric' },
-    imports: [MatIcon, RouterOutlet, RouterLink, OverlayComponent, TopbarComponent, SidebarComponent, FooterComponent]
+    imports: [MatIcon, RouterOutlet, RouterLink, OverlayComponent, TopbarComponent, SidebarComponent, FooterComponent, SnowEffectComponent]
 })
 export class MainLayoutComponent implements OnDestroy {
 
@@ -38,6 +40,8 @@ export class MainLayoutComponent implements OnDestroy {
   storageSaveState?: StorageEventType;
   showSaveIndicator = false;
   showChrome = signal(true);
+  effect = signal(getActiveEffect());
+  private readonly _effectObserver = new MutationObserver(() => this.effect.set(getActiveEffect()));
 
   _storageSub?: SubscriptionLike;
 
@@ -47,6 +51,7 @@ export class MainLayoutComponent implements OnDestroy {
     private readonly _dataService: DataService,
     private readonly _storageService: StorageService
   ) {
+    this._effectObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-effects'] });
     this._updateChrome();
     _router.events.pipe(filter(e => e instanceof NavigationEnd), takeUntilDestroyed()).subscribe(() => {
       this._updateChrome();
@@ -137,6 +142,7 @@ export class MainLayoutComponent implements OnDestroy {
 
   ngOnDestroy(): void {
     this._storageSub?.unsubscribe();
+    this._effectObserver.disconnect();
   }
 
   private _updateChrome(): void {

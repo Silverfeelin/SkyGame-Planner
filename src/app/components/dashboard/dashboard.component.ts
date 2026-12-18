@@ -17,6 +17,7 @@ import { ShardIndicatorComponent } from '@app/components/shared/shared-widgets';
 import { ClockComponent } from './clock.component';
 import { DashboardFavouritesComponent } from './favourites-card.component';
 import { DashboardAnnouncementComponent } from './announcement-card.component';
+import { DashboardThemePromoComponent } from './theme-promo-card.component';
 import { DashboardQuickStartComponent } from './quick-start-card.component';
 import { DashboardCalendarComponent } from './calendar-card.component';
 import { SearchBarComponent } from './search-bar.component';
@@ -57,7 +58,7 @@ interface IEventCard {
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ClockComponent, ShardIndicatorComponent, DashboardAnnouncementComponent, DashboardQuickStartComponent, SearchBarComponent, DashboardFavouritesComponent, DashboardCalendarComponent, FeatureCardComponent, NgTemplateOutlet, RouterLink]
+  imports: [ClockComponent, ShardIndicatorComponent, DashboardThemePromoComponent, DashboardAnnouncementComponent, DashboardQuickStartComponent, SearchBarComponent, DashboardFavouritesComponent, DashboardCalendarComponent, FeatureCardComponent, NgTemplateOutlet, RouterLink]
 })
 export class DashboardComponent implements OnInit, OnDestroy {
   private readonly _dataService = inject(DataService);

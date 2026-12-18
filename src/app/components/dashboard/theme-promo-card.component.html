@@ -1,0 +1,23 @@
+@if (isVisible()) {
+  <section class="atmos-card atmos-theme-promo" aria-label="New theme">
+    <span class="atmos-theme-promo__thumb" [style.background-image]="thumbnail"></span>
+    <p class="atmos-theme-promo__text">
+      @if (previewing()) {
+        Previewing <strong>{{ theme.name }}</strong>
+      } @else {
+        New theme · <strong>{{ theme.name }}</strong>
+      }
+    </p>
+    <div class="atmos-theme-promo__actions">
+      @if (previewing()) {
+        <button type="button" class="atmos-btn atmos-btn--sm" (click)="undo()">Undo</button>
+        <button type="button" class="atmos-btn atmos-btn--sm atmos-btn--active" (click)="keep()">Keep</button>
+      } @else {
+        <button type="button" class="atmos-btn atmos-btn--sm" (click)="preview()">Preview</button>
+        <button type="button" class="atmos-icon-btn" aria-label="Dismiss" (click)="dismiss()">
+          <mat-icon class="atmos-icon--18">close</mat-icon>
+        </button>
+      }
+    </div>
+  </section>
+}

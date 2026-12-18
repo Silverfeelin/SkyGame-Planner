@@ -9,7 +9,7 @@ import { DateTimePipe } from '../../pipes/date-time.pipe';
 import { LowerCasePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { MatIcon } from '@angular/material/icon';
-import { ITheme, setTheme, themes } from 'src/themes';
+import { getThemeEffect, ITheme, setTheme, themes } from 'src/themes';
 import {
   backgroundImages, clearThemeOverrides, densityPresets, fontSizePresets, getEffectiveSliderValue, getThemeOverrides, hasThemeOverrides,
   IThemeOverrides, IThemeSlider, menuPresets, setThemeOverride, ThemeOverrideKey, themeSliders
@@ -37,6 +37,7 @@ export class SettingsComponent implements OnDestroy {
   readonly timeNow = computed(() => this.today.toFormat(this.hour12() ? 'h:mm a' : 'HH:mm'));
   readonly advancedOpen = signal(hasThemeOverrides());
   readonly overrides = signal<IThemeOverrides>(getThemeOverrides());
+  readonly themeEffect = signal(getThemeEffect());
   readonly hasOverrides = computed(() => Object.keys(this.overrides()).length > 0);
   readonly themeSliders = themeSliders;
   readonly backgroundImages = backgroundImages;
@@ -210,6 +211,7 @@ export class SettingsComponent implements OnDestroy {
   selectTheme(theme: ITheme): void {
     this.currentTheme = theme.value;
     setTheme(theme);
+    this.themeEffect.set(getThemeEffect());
     // Slider labels that follow the theme need re-reading after the preset changed.
     this.overrides.set({ ...this.overrides() });
   }
@@ -237,6 +239,10 @@ export class SettingsComponent implements OnDestroy {
 
   toggleVignette(): void {
     this.setOverride('vignette', this.overrides().vignette === false ? undefined : false);
+  }
+
+  toggleEffects(): void {
+    this.setOverride('effects', this.overrides().effects === false ? undefined : false);
   }
 
   resetOverrides(): void {
