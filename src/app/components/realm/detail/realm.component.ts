@@ -3,6 +3,7 @@ import { ActivatedRoute, ParamMap, RouterLink } from '@angular/router';
 import { MatIcon } from '@angular/material/icon';
 import { CostHelper } from '@app/helpers/cost-helper';
 import { TreeHelper } from '@app/helpers/tree-helper';
+import { NodeHelper } from '@app/helpers/node-helper';
 import { SubscriptionBag } from '@app/helpers/subscription-bag';
 import { DataService } from '@app/services/data.service';
 import { EventService } from '@app/services/event.service';
@@ -13,7 +14,15 @@ import { SpiritTreeComponent } from '@app/components/spirit/spirit-tree/spirit-t
 import { RealmConstellationComponent } from '../constellation/realm-constellation.component';
 import { SectionQuickActionsComponent } from '@app/components/shared/quick-actions/section-quick-actions.component';
 import { FeatureCardComponent, IFeatureLink } from '../../dashboard/feature-card.component';
-import { IArea, ICost, IRealm, ISpirit, ISpiritTree } from 'skygame-data';
+import { IArea, ICost, INode, IRealm, ISpirit, ISpiritTree, ItemType } from 'skygame-data';
+
+interface IProgressGroup {
+  title: string;
+  cost: ICost;
+  spent: ICost;
+  remaining: ICost;
+  pct: ICost;
+}
 
 interface ISpiritEntry {
   spirit: ISpirit;
@@ -53,10 +62,12 @@ export class RealmComponent implements OnInit, OnDestroy {
   seasonSpiritCount = 0;
   seasonGuideCount = 0;
 
-  cost: ICost = {};
-  spent: ICost = {};
-  remaining: ICost = {};
-  pct: ICost = {};
+  readonly currencies: ReadonlyArray<{ key: 'c' | 'h' | 'ac'; icon: string }> = [
+    { key: 'c', icon: 'candle' }, { key: 'h', icon: 'heart' }, { key: 'ac', icon: 'ascended-candle' }
+  ];
+
+  groups: Array<IProgressGroup> = [];
+  requiredDone = false;
 
   visibleRealms: ReadonlyArray<IRealm> = [];
 
@@ -144,18 +155,50 @@ export class RealmComponent implements OnInit, OnDestroy {
   }
 
   private calculateCosts(): void {
-    this.cost = {}; this.spent = {}; this.remaining = {};
+    const required = this.createGroup('Required');
+    const extra = this.createGroup('Extra');
 
     this.spirits.forEach(data => {
       if (data.spirit.type === 'Elder') { return; }
+      const extraGuids = this.getExtraNodeGuids(data.tree);
       for (const node of TreeHelper.getNodes(data.tree)) {
-        CostHelper.add(this.cost, node);
-        CostHelper.add(node.unlocked || node.item?.unlocked ? this.spent : this.remaining, node);
+        const group = extraGuids.has(node.guid) ? extra : required;
+        CostHelper.add(group.cost, node);
+        CostHelper.add(node.unlocked || node.item?.unlocked ? group.spent : group.remaining, node);
       }
     });
 
-    this.pct = CostHelper.percentage(this.spent, this.cost);
+    for (const group of [required, extra]) {
+      group.pct = CostHelper.percentage(group.spent, group.cost);
+    }
+
+    const hasExtra = this.currencies.some(c => extra.cost[c.key]);
+    this.groups = hasExtra ? [required, extra] : [required];
+    this.requiredDone = !required.remaining.c && !required.remaining.h && !required.remaining.ac;
 
     this._changeDetectorRef.markForCheck();
+  }
+
+  private createGroup(title: string): IProgressGroup {
+    return { title, cost: {}, spent: {}, remaining: {}, pct: {} };
+  }
+
+  /** Nodes from the tier holding the second wing buff onwards; these are not needed to meet the elder. */
+  private getExtraNodeGuids(tree: ISpiritTree): Set<string> {
+    const extra = new Set<string>();
+    if (tree.node) {
+      NodeHelper.allTier(tree.node).filter(n => (n.tier ?? 0) >= 2).forEach(n => extra.add(n.guid));
+      return extra;
+    }
+
+    let wingBuffs = 0;
+    let reached = false;
+    for (const tier of TreeHelper.getTiers(tree)) {
+      const nodes = tier.rows.flat().filter((n): n is INode => !!n);
+      wingBuffs += nodes.filter(n => n.item?.type === ItemType.WingBuff).length;
+      reached ||= wingBuffs >= 2;
+      if (reached) { nodes.forEach(n => extra.add(n.guid)); }
+    }
+    return extra;
   }
 }

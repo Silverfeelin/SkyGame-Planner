@@ -31,6 +31,13 @@
   color: var(--atmos-text);
 }
 
+.atmos-realm__progress-subtitle {
+  margin: var(--atmos-gap-compact) 0 4px;
+  font-size: var(--atmos-fs-md);
+  font-weight: 600;
+  color: var(--atmos-text-dim);
+}
+
 .atmos-realm__progress-grid {
   display: grid;
   grid-template-columns: 24px 1fr;
@@ -55,7 +62,7 @@
   overflow: hidden;
 
   &.is-full .atmos-realm__bar-fill {
-    background: var(--atmos-good);
+    background: oklch(from var(--atmos-good) calc(l * 0.78) calc(c * 1.3) h);
   }
 }
 

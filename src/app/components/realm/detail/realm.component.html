@@ -74,39 +74,30 @@
     <div class="atmos-card atmos-realm__progress">
       <div class="atmos-card__body">
         <h2 class="atmos-realm__progress-title">Constellation</h2>
-        <div class="atmos-realm__progress-grid">
-          <mat-icon class="currency" svgIcon="candle"></mat-icon>
-          <div class="atmos-realm__bar" [class.is-full]="pct.c === 100">
-            <div class="atmos-realm__bar-fill" [style.width.%]="pct.c || 0"></div>
-            <div class="atmos-realm__bar-text">
-              {{ remaining.c || 0 }} left / {{ cost.c || 0 }}
-              <span class="atmos-realm__bar-pct">({{ (spent.c || 0) | percentage:0:(cost.c || 0) }}%)</span>
-            </div>
+        @for (group of groups; track group.title) {
+          @if (groups.length > 1) {
+            <h3 class="atmos-realm__progress-subtitle">{{ group.title }}</h3>
+          }
+          <div class="atmos-realm__progress-grid">
+            @for (currency of currencies; track currency.key) {
+              <mat-icon class="currency" [svgIcon]="currency.icon"></mat-icon>
+              <div class="atmos-realm__bar" [class.is-full]="group.pct[currency.key] === 100">
+                <div class="atmos-realm__bar-fill" [style.width.%]="group.pct[currency.key] || 0"></div>
+                <div class="atmos-realm__bar-text">
+                  {{ group.remaining[currency.key] || 0 }} left / {{ group.cost[currency.key] || 0 }}
+                  <span class="atmos-realm__bar-pct">({{ (group.spent[currency.key] || 0) | percentage:0:(group.cost[currency.key] || 0) }}%)</span>
+                </div>
+              </div>
+            }
           </div>
-          <mat-icon class="currency" svgIcon="heart"></mat-icon>
-          <div class="atmos-realm__bar" [class.is-full]="pct.h === 100">
-            <div class="atmos-realm__bar-fill" [style.width.%]="pct.h || 0"></div>
-            <div class="atmos-realm__bar-text">
-              {{ remaining.h || 0 }} left / {{ cost.h || 0 }}
-              <span class="atmos-realm__bar-pct">({{ (spent.h || 0) | percentage:0:(cost.h || 0) }}%)</span>
-            </div>
-          </div>
-          <mat-icon class="currency" svgIcon="ascended-candle"></mat-icon>
-          <div class="atmos-realm__bar" [class.is-full]="pct.ac === 100">
-            <div class="atmos-realm__bar-fill" [style.width.%]="pct.ac || 0"></div>
-            <div class="atmos-realm__bar-text">
-              {{ remaining.ac || 0 }} left / {{ cost.ac || 0 }}
-              <span class="atmos-realm__bar-pct">({{ (spent.ac || 0) | percentage:0:(cost.ac || 0) }}%)</span>
-            </div>
-          </div>
-        </div>
+        }
       </div>
     </div>
 
     <app-realm-constellation
       [realm]="realm"
       [realms]="visibleRealms"
-      [completed]="!remaining.c && !remaining.h && !remaining.ac"
+      [completed]="requiredDone"
       (spiritClicked)="constellationSpiritClicked($event)"
       (realmChanged)="constellationRealmChanged($event)">
     </app-realm-constellation>
