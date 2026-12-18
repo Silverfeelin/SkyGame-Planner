@@ -30,6 +30,7 @@ export function solveEmote(entry: EmoteEntry, owned: ReadonlySet<string>): Emote
     return true;
   };
 
+  entry.removed?.forEach(l => set(l, false, 'Will be removed'));
   entry.locked.forEach(l => set(l, true, 'Already unlocked'));
   entry.picked.forEach((on, l) => set(l, on, on ? 'You picked this' : 'You marked this as not owned'));
   s.below.forEach((items, i) => {

@@ -51,7 +51,10 @@
 }
 
 <div class="atmos-qs__row">
-  <span class="atmos-qs__label">{{ fresh() }} new · {{ lockCount() }} already unlocked</span>
+  <span class="atmos-qs__label">
+    {{ fresh() }} new · {{ lockCount() }} already unlocked
+    @if (removeCount(); as removing) { · {{ removing }} to remove }
+  </span>
   <span class="atmos-qs__spacer"></span>
   @if (unsureCount()) {
     <button type="button" class="atmos-btn atmos-btn--sm" (click)="store.markAllUnsure(tab().key, 'owned')">Mark all ! as owned</button>
@@ -80,16 +83,19 @@
                 [class.is-selected]="e.tile.state === 'owned'"
                 [class.is-unsure]="e.tile.state === 'unsure'"
                 [class.is-lock]="e.tile.state === 'lock'"
+                [class.is-remove]="e.tile.state === 'remove'"
+                [class.is-fixed]="e.tile.item.autoUnlocked"
                 [skyTooltip]="e.tile.item.name"
                 [attr.aria-label]="e.label"
-                [attr.aria-pressed]="e.tile.state === 'lock' ? null : e.tile.state === 'unsure' ? 'mixed' : e.tile.state === 'owned'"
-                [attr.aria-disabled]="e.tile.state === 'lock' ? 'true' : null"
+                [attr.aria-pressed]="e.tile.state === 'unsure' ? 'mixed' : e.tile.state === 'owned' || e.tile.state === 'lock'"
+                [attr.aria-disabled]="e.tile.item.autoUnlocked ? 'true' : null"
                 (click)="store.tapTile(tab().key, e.index)">
-          <app-item-icon [item]="e.tile.item" size="medium" [opaque]="e.tile.state !== 'no'"/>
+          <app-item-icon [item]="e.tile.item" size="medium" [opaque]="e.tile.state !== 'no' && e.tile.state !== 'remove'"/>
           @switch (e.tile.state) {
             @case ('owned') { <span class="atmos-tile__check" aria-hidden="true">✓</span> }
             @case ('unsure') { <span class="atmos-tile__check atmos-qs-tile__badge" aria-hidden="true"><mat-icon>priority_high</mat-icon></span> }
             @case ('lock') { <span class="atmos-tile__check atmos-qs-tile__badge" aria-hidden="true"><mat-icon>lock</mat-icon></span> }
+            @case ('remove') { <span class="atmos-tile__check atmos-qs-tile__badge" aria-hidden="true"><mat-icon>remove</mat-icon></span> }
           }
           @if (e.tile.guess) {
             <span class="atmos-tile__check atmos-qs-tile__badge atmos-qs-tile__badge--guess" aria-hidden="true"><mat-icon>question_mark</mat-icon></span>
@@ -108,6 +114,7 @@
   <span><i class="is-guess"><mat-icon>question_mark</mat-icon></i>Guessed, may be a preview</span>
   <span><i></i>Not owned</span>
   <span><i class="is-lock"></i>Already unlocked</span>
+  <span><i class="is-remove"></i>Will be removed</span>
 </div>
 
 <div class="atmos-qs__row">

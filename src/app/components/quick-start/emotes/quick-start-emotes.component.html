@@ -16,7 +16,10 @@
          placeholder="Search emotes or spirits" aria-label="Search emotes or spirits"
          [value]="state().search" (input)="onSearch($event)">
   <span class="atmos-qs__spacer"></span>
-  <span class="atmos-qs__sub">{{ status().fresh }} with new levels</span>
+  <span class="atmos-qs__sub">
+    {{ status().fresh }} with new levels
+    @if (status().removed; as removing) { · {{ removing }} level{{ removing === 1 ? '' : 's' }} to remove }
+  </span>
 </div>
 
 @for (group of groups(); track group.label) {
@@ -35,11 +38,14 @@
           <div class="atmos-qs-emote__levels" role="group" [attr.aria-label]="row.name + ' levels'">
             @for (chip of row.chips; track chip.level) {
               <button type="button" class="atmos-btn atmos-btn--sm atmos-qs__toggle atmos-qs-level"
-                      [class.atmos-btn--active]="chip.on" [class.is-lock]="chip.locked"
-                      [attr.aria-disabled]="chip.locked || null" [attr.aria-pressed]="chip.on"
+                      [class.atmos-btn--active]="chip.on" [class.is-lock]="chip.locked && !chip.removed"
+                      [class.is-remove]="chip.removed" [class.is-fixed]="chip.fixed"
+                      [attr.aria-disabled]="chip.fixed || null" [attr.aria-pressed]="chip.on"
                       [attr.aria-label]="chip.title" [skyTooltip]="chip.title"
                       (click)="toggle(row, chip)">
-                @if (chip.locked) {
+                @if (chip.removed) {
+                  <mat-icon>remove</mat-icon>
+                } @else if (chip.locked) {
                   <mat-icon>lock</mat-icon>
                 } @else {
                   {{ chip.level }}

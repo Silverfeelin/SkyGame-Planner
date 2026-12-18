@@ -19,11 +19,11 @@
         <button type="button" class="atmos-btn atmos-btn--sm atmos-qs__toggle atmos-qs-sheet"
                 [class.atmos-btn--active]="e.tile.state === 'owned'"
                 [class.is-lock]="e.tile.state === 'lock'"
-                [attr.aria-pressed]="e.tile.state !== 'no'"
-                [disabled]="e.tile.state === 'lock'"
-                [attr.title]="e.tile.state === 'lock' ? 'Already unlocked' : null"
+                [class.is-remove]="e.tile.state === 'remove'"
+                [attr.aria-pressed]="e.tile.state === 'owned' || e.tile.state === 'lock'"
+                [attr.title]="e.tile.state === 'lock' ? 'Already unlocked' : e.tile.state === 'remove' ? 'Will be removed' : null"
                 (click)="store.tapTile(key, e.index)">
-          <mat-icon aria-hidden="true">{{ e.tile.state === 'lock' ? 'lock' : e.tile.state === 'owned' ? 'check' : 'music_note' }}</mat-icon>
+          <mat-icon aria-hidden="true">{{ e.tile.state === 'lock' ? 'lock' : e.tile.state === 'remove' ? 'remove' : e.tile.state === 'owned' ? 'check' : 'music_note' }}</mat-icon>
           {{ e.tile.item.name }}
         </button>
       }

@@ -5,6 +5,7 @@ import { ExportHelper } from '@app/helpers/export-helper';
 import { ItemHelper } from '@app/helpers/item-helper';
 import { QUICK_START_DISMISSED_KEY } from '@app/components/dashboard/quick-start-card.component';
 import { DataService } from '@app/services/data.service';
+import { SettingService } from '@app/services/setting.service';
 import { StorageService } from '@app/services/storage.service';
 import { ClosetImportKind, ClosetImportResult, ClosetImportService } from '@app/services/closet-import/closet-import.service';
 import { solveEmote } from '@app/services/quick-start/emote-levels';
@@ -15,6 +16,8 @@ import {
 import { isScreenshotFile } from './closet/closet-files';
 
 export type TabStage = 'add' | 'check' | 'matching' | 'confirm';
+
+const TAP_NEXT: Record<TileState, TileState> = { owned: 'no', no: 'owned', unsure: 'owned', lock: 'remove', remove: 'lock' };
 
 export interface QuickStartShot {
   file: File;
@@ -43,6 +46,8 @@ interface TabStatus {
   open: number;
   /** New owned items, or emotes with new levels. */
   fresh: number;
+  /** Already unlocked items or emote levels the player unmarked. */
+  removed: number;
 }
 
 /** State of one quick start run. Kept by `QuickStartSession` between visits to the page. */
@@ -50,6 +55,7 @@ interface TabStatus {
 export class QuickStartStore implements OnDestroy {
   private readonly _data = inject(DataService);
   private readonly _storage = inject(StorageService);
+  private readonly _settings = inject(SettingService);
   private readonly _closetImport = inject(ClosetImportService);
 
   readonly tabs = QUICK_START_TABS;
@@ -80,9 +86,34 @@ export class QuickStartStore implements OnDestroy {
     QUICK_START_TABS.map(t => [t.key, signal(this.initialState(t))])
   );
 
+  /** Already unlocked items the player unmarked, from every tab including emote levels. */
+  readonly removedItems = computed<Array<IItem>>(() => {
+    const items: Array<IItem> = [];
+    for (const tab of this.tabs) {
+      const s = this.tab(tab.key)();
+      if (tab.kind === 'emote') {
+        s.emotes.forEach(e => e.removed?.forEach(l => { const item = e.levels[l - 1]; if (item) { items.push(item); } }));
+      } else {
+        s.tiles.forEach(t => { if (t.state === 'remove') { items.push(t.item); } });
+      }
+    }
+    return items;
+  });
+
+  /** Item and node GUIDs to lock again, the same as locking the item in a spirit tree. */
+  readonly removedGuids = computed<ReadonlySet<string>>(() => {
+    const guids = new Set<string>();
+    for (const item of this.removedItems()) {
+      guids.add(item.guid);
+      [...item.nodes ?? [], ...item.hiddenNodes ?? [], ...item.listNodes ?? []].forEach(n => guids.add(n.guid));
+    }
+    return guids;
+  });
+
   /** Items owned or already unlocked outside the emote tab; emote levels depend on these. */
   readonly ownedOutsideEmotes = computed<ReadonlySet<string>>(() => {
-    const owned = new Set<string>(this.unlockedBefore);
+    const removed = this.removedGuids();
+    const owned = new Set<string>([...this.unlockedBefore].filter(g => !removed.has(g)));
     for (const tab of this.tabs) {
       if (tab.kind === 'emote') { continue; }
       const s = this.tab(tab.key)();
@@ -124,12 +155,14 @@ export class QuickStartStore implements OnDestroy {
       if (tab.kind === 'emote') {
         result[tab.key] = {
           open: 0,
-          fresh: s.emotes.filter((e, i) => solutions[i]?.levels.some(l => l.on && !e.locked.has(l.level))).length
+          fresh: s.emotes.filter((e, i) => solutions[i]?.levels.some(l => l.on && !e.locked.has(l.level))).length,
+          removed: s.emotes.reduce((n, e) => n + (e.removed?.size ?? 0), 0)
         };
       } else {
         result[tab.key] = {
           open: s.tiles.filter(t => t.state === 'unsure').length + s.ask.filter(a => a.pick === undefined).length,
-          fresh: s.tiles.filter(t => t.state === 'owned').length + s.ask.filter(a => a.pick && !s.tiles.some(t => t.item === a.pick && t.state === 'owned')).length
+          fresh: s.tiles.filter(t => t.state === 'owned').length + s.ask.filter(a => a.pick && !s.tiles.some(t => t.item === a.pick && t.state === 'owned')).length,
+          removed: s.tiles.filter(t => t.state === 'remove').length
         };
       }
     }
@@ -145,6 +178,7 @@ export class QuickStartStore implements OnDestroy {
   readonly plan = computed<QuickStartPlan>(() => inferProgress(this._data, {
     owned: this.ownedNew(),
     unlocked: this.unlockedBefore,
+    removed: this.removedGuids(),
     start: this.startUnsure() ? undefined : this.seasons[this.startIndex()],
     seasonStates: this.seasonStates(),
     spiritSource: this.spiritSource(),
@@ -186,15 +220,15 @@ export class QuickStartStore implements OnDestroy {
   }
 
   clearShots(key: string): void {
-    this.tab(key).update(s => { this.revoke(s); return this.initialState(this.tabDef(key)); });
+    this.tab(key).update(s => { this.revoke(s); return this.screenshotState(); });
   }
 
   /** "These screenshots show …": moves the screenshots to another tab. */
   moveShots(from: string, to: string): void {
     if (from === to) { return; }
     const shots = this.tab(from)().shots;
-    this.tab(from).set(this.initialState(this.tabDef(from)));
-    this.tab(to).update(s => { this.revoke(s); return { ...this.initialState(this.tabDef(to)), shots, stage: 'check' }; });
+    this.tab(from).set(this.screenshotState());
+    this.tab(to).update(s => { this.revoke(s); return { ...this.screenshotState(), shots, stage: 'check' }; });
     this.activeTab.set(to);
   }
 
@@ -246,26 +280,34 @@ export class QuickStartStore implements OnDestroy {
 
   /* ---------- Manual ---------- */
 
+  /** Remembered for the next quick start, and applied to other screenshot tabs that haven't been started. */
   markByHand(key: string): void {
-    const def = this.tabDef(key);
-    this.tab(key).update(s => {
-      this.revoke(s);
-      const base = { ...this.initialState(def), manual: true, stage: 'confirm' as TabStage };
-      return { ...base, tiles: this.itemsFor(def).map(item => ({ item, state: (this.isLocked(item) ? 'lock' : 'no') as TileState })) };
-    });
+    this._settings.quickStartByHand = true;
+    for (const tab of this.screenshotTabs()) {
+      const s = this.tab(tab.key)();
+      if (tab.key !== key && (s.manual || s.stage !== 'add' || s.shots.length)) { continue; }
+      this.tab(tab.key).update(s => { this.revoke(s); return this.manualState(tab); });
+    }
   }
 
+  /** Remembered like `markByHand`; tabs marked by hand where nothing was changed go back to the upload too. */
   useScreenshots(key: string): void {
-    this.clearShots(key);
+    this._settings.quickStartByHand = false;
+    for (const tab of this.screenshotTabs()) {
+      const s = this.tab(tab.key)();
+      const untouched = s.manual && !s.tiles.some(t => t.state === 'owned' || t.state === 'remove');
+      if (tab.key === key || untouched) { this.clearShots(tab.key); }
+    }
   }
 
   /* ---------- Confirm ---------- */
 
+  /** Owned and not owned toggle; so do already unlocked and unmarked, except for items everyone has. */
   tapTile(key: string, index: number): void {
     this.update(key, s => {
       const t = s.tiles[index];
-      if (!t || t.state === 'lock') { return s; }
-      const state: TileState = t.state === 'owned' ? 'no' : 'owned';
+      if (!t || t.item.autoUnlocked) { return s; }
+      const state: TileState = TAP_NEXT[t.state];
       const tiles = s.tiles.slice();
       tiles[index] = { ...t, state, guess: false };
       return { ...s, tiles };
@@ -283,9 +325,11 @@ export class QuickStartStore implements OnDestroy {
       const a = ask[index];
       ask[index] = { ...a, pick };
       const candidates = new Set(a.candidates.map(c => c.guid));
-      const tiles = s.tiles.map(t => candidates.has(t.item.guid) && t.state !== 'lock'
-        ? { ...t, state: (t.item === pick ? 'owned' : 'no') as TileState, guess: false }
-        : t);
+      const tiles = s.tiles.map(t => {
+        if (!candidates.has(t.item.guid)) { return t; }
+        if (t.state === 'lock' || t.state === 'remove') { return t.item === pick ? { ...t, state: 'lock' as TileState } : t; }
+        return { ...t, state: (t.item === pick ? 'owned' : 'no') as TileState, guess: false };
+      });
       return { ...s, ask, tiles };
     });
   }
@@ -297,6 +341,18 @@ export class QuickStartStore implements OnDestroy {
       const picked = new Map(e.picked).set(level, on);
       const emotes = s.emotes.slice();
       emotes[index] = { ...e, picked };
+      return { ...s, emotes };
+    });
+  }
+
+  toggleEmoteRemoval(index: number, level: number): void {
+    this.update('Emote', s => {
+      const e = s.emotes[index];
+      if (!e || !e.locked.has(level) || e.levels[level - 1]?.autoUnlocked) { return s; }
+      const removed = new Set(e.removed);
+      if (!removed.delete(level)) { removed.add(level); }
+      const emotes = s.emotes.slice();
+      emotes[index] = { ...e, removed };
       return { ...s, emotes };
     });
   }
@@ -338,12 +394,14 @@ export class QuickStartStore implements OnDestroy {
     ExportHelper.download(this._storage);
   }
 
-  /** Only adds progress: one `addUnlocked` batch plus season passes. */
+  /** One `addUnlocked` batch, one `removeUnlocked` batch for unmarked items, plus season passes. */
   save(): void {
     const plan = this.plan();
     const unlock = plan.unlock.filter(g => !this._storage.isUnlocked(g));
-    if (unlock.length) {
-      this._storage.addUnlocked(...unlock);
+    const remove = [...this.removedGuids()].filter(g => this._storage.isUnlocked(g));
+    if (unlock.length) { this._storage.addUnlocked(...unlock); }
+    if (remove.length) { this._storage.removeUnlocked(...remove); }
+    if (unlock.length || remove.length) {
       this._data.refreshUnlocked({ unlocked: this._storage.getUnlocked(), gifted: this._storage.getGifted() });
     }
     const passes = plan.seasonPasses.filter(g => !this._storage.hasSeasonPass(g));
@@ -359,14 +417,24 @@ export class QuickStartStore implements OnDestroy {
   }
 
   private initialState(tab: QuickStartTab): TabState {
-    const state: TabState = { stage: 'add', manual: false, shots: [], progress: 0, tiles: [], ask: [], emotes: [], search: '' };
-    if (tab.kind === 'music') {
-      return { ...state, stage: 'confirm', manual: true, tiles: this.itemsFor(tab).map(item => ({ item, state: this.isLocked(item) ? 'lock' : 'no' })) };
-    }
+    if (tab.kind === 'music') { return this.manualState(tab); }
     if (tab.kind === 'emote') {
-      return { ...state, stage: 'confirm', manual: true, emotes: this.manualEmotes() };
+      return { ...this.screenshotState(), stage: 'confirm', manual: true, emotes: this.manualEmotes() };
     }
-    return state;
+    return this._settings.quickStartByHand ? this.manualState(tab) : this.screenshotState();
+  }
+
+  private screenshotState(): TabState {
+    return { stage: 'add', manual: false, shots: [], progress: 0, tiles: [], ask: [], emotes: [], search: '' };
+  }
+
+  private manualState(tab: QuickStartTab): TabState {
+    const tiles = this.itemsFor(tab).map<QuickStartTile>(item => ({ item, state: this.isLocked(item) ? 'lock' : 'no' }));
+    return { ...this.screenshotState(), stage: 'confirm', manual: true, tiles };
+  }
+
+  private screenshotTabs(): Array<QuickStartTab> {
+    return this.tabs.filter(t => t.kind === 'closet' || t.kind === 'stanceCall');
   }
 
   private async confirm(key: string, result: ClosetImportResult): Promise<void> {

@@ -19,6 +19,10 @@ interface LevelChip {
   level: number;
   on: boolean;
   locked: boolean;
+  /** Locked level the player unmarked. */
+  removed: boolean;
+  /** Everyone has it, so it can't be unmarked. */
+  fixed: boolean;
   title: string;
 }
 
@@ -83,7 +87,11 @@ export class QuickStartEmotesComponent {
   }
 
   toggle(row: EmoteRow, chip: LevelChip): void {
-    if (chip.locked) { return; }
+    if (chip.fixed) { return; }
+    if (chip.locked) {
+      this.store.toggleEmoteRemoval(row.index, chip.level);
+      return;
+    }
     this.store.toggleEmoteLevel(row.index, chip.level, !chip.on);
   }
 
@@ -96,6 +104,8 @@ export class QuickStartEmotesComponent {
         level: l.level,
         on: l.on,
         locked,
+        removed: !!entry.removed?.has(l.level),
+        fixed: locked && !!l.item.autoUnlocked,
         title: `Level ${l.level}${why ? ': ' + why : ''}`
       };
     });

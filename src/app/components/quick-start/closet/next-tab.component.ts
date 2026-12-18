@@ -26,10 +26,9 @@ export class NextTabComponent {
     for (let i = 1; i < tabs.length; i++) {
       const tab = tabs[(start + i) % tabs.length];
       const s = this.store.tab(tab.key)();
-      // Emotes and music sheets open straight in the picker, so they're unfinished until something is marked.
-      const unfinished = tab.kind === 'emote' || tab.kind === 'music'
-        ? !status[tab.key].fresh && !status[tab.key].open
-        : s.stage !== 'confirm';
+      // Emotes, music sheets and tabs marked by hand open straight in the picker, so they're unfinished until something is marked.
+      const { fresh, open, removed } = status[tab.key];
+      const unfinished = s.manual ? !fresh && !open && !removed : s.stage !== 'confirm';
       if (unfinished) { return tab; }
     }
     return undefined;

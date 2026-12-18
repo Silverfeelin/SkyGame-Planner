@@ -26,4 +26,5 @@
   > mat-icon { color: var(--atmos-text-mute); }
   &.atmos-btn--active > mat-icon { color: var(--atmos-accent); }
   &.is-lock > mat-icon { color: var(--qs-lock); }
+  &.is-remove > mat-icon { color: var(--qs-remove); }
 }

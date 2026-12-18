@@ -23,7 +23,8 @@ const STATE_LABEL: Record<QuickStartTile['state'], string> = {
   owned: 'owned',
   no: 'not owned',
   unsure: 'low confidence match',
-  lock: 'already unlocked'
+  lock: 'already unlocked',
+  remove: 'already unlocked, will be removed'
 };
 
 @Component({
@@ -41,6 +42,7 @@ export class ClosetConfirmComponent {
   readonly state = computed(() => this.store.tab(this.tab().key)());
   readonly fresh = computed(() => this.store.status()[this.tab().key]?.fresh ?? 0);
   readonly lockCount = computed(() => this.state().tiles.filter(t => t.state === 'lock').length);
+  readonly removeCount = computed(() => this.state().tiles.filter(t => t.state === 'remove').length);
   readonly unsureCount = computed(() => this.state().tiles.filter(t => t.state === 'unsure').length);
   readonly missedShots = computed(() => this.state().result?.shots.filter(s => !s).length ?? 0);
 

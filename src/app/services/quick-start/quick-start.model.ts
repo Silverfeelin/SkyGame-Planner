@@ -30,8 +30,8 @@ export const QUICK_START_TABS: ReadonlyArray<QuickStartTab> = [
   { key: 'Music', label: 'Music sheets', kind: 'music', types: [ItemType.Music] }
 ];
 
-/** owned: accent ring + tick; unsure: orange "!"; no: not owned; lock: unlocked before quick start. */
-export type TileState = 'owned' | 'unsure' | 'no' | 'lock';
+/** owned: accent ring + tick; unsure: orange "!"; no: not owned; lock: unlocked before quick start; remove: unlocked before, unmarked by the player. */
+export type TileState = 'owned' | 'unsure' | 'no' | 'lock' | 'remove';
 
 export interface QuickStartTile {
   item: IItem;
@@ -59,6 +59,8 @@ export interface EmoteEntry {
   levels: Array<IItem>;
   /** Levels unlocked before quick start (1-based). */
   locked: ReadonlySet<number>;
+  /** Locked levels the player unmarked. */
+  removed?: ReadonlySet<number>;
   /** Levels the user toggled (1-based level → owned). */
   picked: ReadonlyMap<number, boolean>;
 }
@@ -159,6 +161,8 @@ export interface QuickStartInput {
   owned: ReadonlyArray<IItem>;
   /** GUIDs unlocked before quick start. They count as evidence but are never re-saved. */
   unlocked: ReadonlySet<string>;
+  /** Item and node GUIDs the player unmarked. They aren't evidence and stay locked, even on the way to an owned item. */
+  removed?: ReadonlySet<string>;
   /** Chosen start season; undefined when the player is unsure. */
   start?: ISeason;
   /** Season GUID → state the player picked. */

@@ -24,8 +24,9 @@ interface Context {
 }
 
 export function inferProgress(data: QuickStartData, input: QuickStartInput): QuickStartPlan {
-  const unlocked = input.unlocked;
-  const owned = distinct(input.owned).filter(i => !i.autoUnlocked && !unlocked.has(i.guid));
+  const removed = input.removed ?? new Set<string>();
+  const unlocked = removed.size ? new Set([...input.unlocked].filter(g => !removed.has(g))) : input.unlocked;
+  const owned = distinct(input.owned).filter(i => !i.autoUnlocked && !unlocked.has(i.guid) && !removed.has(i.guid));
   const ownedGuids = new Set(owned.map(i => i.guid));
   const before = data.itemConfig.items.filter(i => !i.autoUnlocked && unlocked.has(i.guid) && !ownedGuids.has(i.guid));
   const evidence = [...owned, ...before];
@@ -55,9 +56,10 @@ export function inferProgress(data: QuickStartData, input: QuickStartInput): Qui
 
   const unlock = new Set<string>();
   const unlockNodes = new Set<string>();
-  const add = (guid: string) => { if (!unlocked.has(guid)) { unlock.add(guid); } };
+  const add = (guid: string) => { if (!unlocked.has(guid) && !removed.has(guid)) { unlock.add(guid); } };
   const addItem = (item?: IItem) => { if (item && !item.autoUnlocked) { add(item.guid); } };
   const addNode = (node: INode | IItemListNode) => {
+    if (removed.has(node.guid)) { return; }
     if (!unlocked.has(node.guid)) { unlock.add(node.guid); unlockNodes.add(node.guid); }
     addItem(node.item);
     (node as INode).hiddenItems?.forEach(addItem);
@@ -94,7 +96,7 @@ export function inferProgress(data: QuickStartData, input: QuickStartInput): Qui
     if (listNode) { addNode(listNode); }
   }
 
-  const onTheWay = collectPaths(targets, addNode, n => unlocked.has(n.guid) || isOwnedItem(n.item, ownedGuids, unlocked));
+  const onTheWay = collectPaths(targets, addNode, n => removed.has(n.guid) || unlocked.has(n.guid) || isOwnedItem(n.item, ownedGuids, unlocked));
 
   const wingBuffQuestions = askWingBuffs(attributions, ctx, i => unlock.has(i.guid) || unlocked.has(i.guid), n => unlock.has(n.guid) || unlocked.has(n.guid));
   let wingBuffs = 0;

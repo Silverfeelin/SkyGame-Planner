@@ -50,12 +50,12 @@ export class ClosetStepComponent {
     const status = this.store.status();
     return this.store.tabs.map(tab => {
       const s = this.store.tab(tab.key)();
-      const { open, fresh } = status[tab.key];
+      const { open, fresh, removed } = status[tab.key];
       if (s.stage === 'confirm') {
         if (open) { return { tab, status: `${open} to check`, tone: 'warn' }; }
-        // Emotes and music sheets open straight in the picker, so an empty one hasn't been looked at yet.
-        if (!fresh && (tab.kind === 'music' || tab.kind === 'emote')) { return { tab, status: 'Not started', tone: 'plain' }; }
-        return { tab, status: `${fresh} new`, tone: 'done' };
+        // Emotes, music sheets and tabs marked by hand open straight in the picker, so an empty one hasn't been looked at yet.
+        if (!fresh && !removed && s.manual) { return { tab, status: 'Not started', tone: 'plain' }; }
+        return { tab, status: removed ? `${fresh} new · ${removed} to remove` : `${fresh} new`, tone: 'done' };
       }
       if (s.stage === 'check' && s.result?.offTab.length) { return { tab, status: 'Wrong tab?', tone: 'warn' }; }
       if (s.shots.length) {
@@ -65,7 +65,7 @@ export class ClosetStepComponent {
     });
   });
 
-  readonly anyNew = computed(() => Object.values(this.store.status()).some(s => s.fresh > 0));
+  readonly anyNew = computed(() => Object.values(this.store.status()).some(s => s.fresh > 0 || s.removed > 0));
 
   select(key: string): void {
     this.store.activeTab.set(key);

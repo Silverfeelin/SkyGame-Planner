@@ -12,6 +12,7 @@ export class SettingService {
   _debugMapCopyCoordinates = false;
   _dailyCandleAmount = 0;
   _itemPanel = false;
+  _quickStartByHand = false;
 
   constructor() {
     this._wikiNewTab = localStorage.getItem('wiki.newtab') !== '0';
@@ -19,6 +20,7 @@ export class SettingService {
     this._debugMapCopyCoordinates = localStorage.getItem('debug.map-copy-coordinates') === '1';
     this._dailyCandleAmount = parseInt(localStorage.getItem('setting.daily-candle-amount') || '0', 10) || 0;
     this._itemPanel = localStorage.getItem('setting.item-panel') === '1';
+    this._quickStartByHand = localStorage.getItem('setting.quick-start-by-hand') === '1';
   }
 
   get wikiNewTab(): boolean {
@@ -68,6 +70,17 @@ export class SettingService {
   set itemPanel(value: boolean) {
     this._itemPanel = value;
     localStorage.setItem('setting.item-panel', value ? '1' : '0');
+    this.settingChanged.next();
+  }
+
+  /** Quick start opens closet tabs on the item grid instead of the screenshot upload. Per device, like screenshots. */
+  get quickStartByHand(): boolean {
+    return this._quickStartByHand;
+  }
+
+  set quickStartByHand(value: boolean) {
+    this._quickStartByHand = value;
+    localStorage.setItem('setting.quick-start-by-hand', value ? '1' : '0');
     this.settingChanged.next();
   }
 }

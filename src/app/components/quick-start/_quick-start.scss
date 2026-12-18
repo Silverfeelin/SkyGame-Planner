@@ -16,6 +16,9 @@
   --qs-lock:        var(--atmos-good);
   --qs-lock-bg:     color-mix(in oklch, var(--atmos-good) 12%, transparent);
   --qs-lock-border: color-mix(in oklch, var(--atmos-good) 55%, transparent);
+  --qs-remove:        var(--atmos-danger);
+  --qs-remove-bg:     color-mix(in oklch, var(--atmos-danger-accent) 16%, transparent);
+  --qs-remove-border: color-mix(in oklch, var(--atmos-danger) 55%, transparent);
 }
 
 @mixin styles {
@@ -52,15 +55,25 @@
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
 
-    // unlocked before quick start: shown, but can't be changed
+    // unlocked before quick start; tapping one unmarks it
     &.is-lock,
     &.is-lock:hover {
-      cursor: default;
       opacity: 1;
       background: var(--qs-lock-bg);
       border-color: var(--qs-lock-border);
       color: var(--qs-lock);
     }
+
+    &.is-remove,
+    &.is-remove:hover {
+      opacity: 1;
+      background: var(--qs-remove-bg);
+      border-color: var(--qs-remove-border);
+      color: var(--qs-remove);
+    }
+
+    // everyone has it, so it can't be unmarked
+    &.is-fixed { cursor: default; }
   }
 
   .atmos-qs__banner {

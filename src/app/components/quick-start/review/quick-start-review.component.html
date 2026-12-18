@@ -8,7 +8,11 @@
         @if (plan().counts.iaps; as iaps) {
           {{ plural(iaps, 'IAP') }} {{ iaps === 1 ? 'is' : 'are' }} marked as bought.
         }
-        Items you'd already unlocked were left as they were.
+        @if (removed().length; as n) {
+          We removed {{ plural(n, 'item') }}.
+        } @else {
+          Items you'd already unlocked were left as they were.
+        }
         You can add more at any time by going to Tools -> Quick start.
       </p>
       <div class="atmos-qs-done__actions">
@@ -25,7 +29,7 @@
     </div>
     <div class="atmos-qs__banner atmos-qs__banner--info">
       <mat-icon>info</mat-icon>
-      <p>Nothing is marked as owned yet.</p>
+      <p>Nothing is marked as owned or removed yet.</p>
       <button type="button" class="atmos-btn atmos-btn--sm" (click)="goToStep(1)">Go to your closet</button>
     </div>
     <app-quick-start-step-nav nextLabel="Save progress" nextIcon="check" [nextDisabled]="empty()" [advance]="false" (next)="save()" />
@@ -74,8 +78,25 @@
       <div class="atmos-qs-review__kpi"><b>{{ plan().counts.seasonPasses }}</b><span>season passes</span></div>
       <div class="atmos-qs-review__kpi is-wing"><b>{{ plan().counts.wingBuffs }}</b><span>extra wing buffs</span></div>
       <div class="atmos-qs-review__kpi"><b>{{ plan().counts.iaps }}</b><span>IAPs bought</span></div>
+      @if (removed().length; as n) {
+        <div class="atmos-qs-review__kpi is-remove"><b>{{ n }}</b><span>items to remove</span></div>
+      }
     </div>
   </section>
+
+  @if (removed().length) {
+    <section class="atmos-card atmos-card__body">
+      <div class="atmos-qs-review__head">
+        <div><h2 class="atmos-section__title">Removed from your progress</h2></div>
+        <button type="button" class="atmos-btn atmos-btn--sm" (click)="goToStep(1)">Change</button>
+      </div>
+      <ul class="atmos-qs-review__removed">
+        @for (item of removed(); track item.guid) {
+          <li><app-item-icon [item]="item" size="small" [opaque]="true"/>{{ itemName(item) }}</li>
+        }
+      </ul>
+    </section>
+  }
 
   @if (iapQuestions().length) {
     <section class="atmos-card atmos-card__body">
@@ -201,7 +222,7 @@
 
     <div class="atmos-qs__banner atmos-qs__banner--info">
       <mat-icon>upload</mat-icon>
-      <p>Saving only adds progress, but it adds a lot at once. Export your current data first if you'd like a backup you can import from the settings.</p>
+      <p>Saving changes a lot at once. Export your current data first if you'd like a backup you can import from the settings.</p>
       <button type="button" class="atmos-btn atmos-btn--sm" (click)="store.exportData()">Export data</button>
     </div>
     @if (iapOpen(); as open) {

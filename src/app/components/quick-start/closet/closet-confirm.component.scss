@@ -105,9 +105,21 @@
   }
 
   &.is-lock {
-    cursor: default;
     background: var(--qs-lock-bg);
     box-shadow: inset 0 0 0 var(--atmos-tile-ring) var(--qs-lock-border);
+
+    &:hover { background: color-mix(in oklch, var(--atmos-good) 22%, transparent); }
+  }
+
+  &.is-remove {
+    background: var(--qs-remove-bg);
+    box-shadow: inset 0 0 0 var(--atmos-tile-ring) var(--qs-remove-border);
+
+    &:hover { background: color-mix(in oklch, var(--atmos-danger-accent) 26%, transparent); }
+  }
+
+  &.is-fixed {
+    cursor: default;
 
     &:hover { background: var(--qs-lock-bg); }
   }
@@ -122,6 +134,7 @@
 
   .is-unsure & { background: var(--qs-warn); }
   .is-lock & { background: var(--qs-lock); }
+  .is-remove & { background: var(--qs-remove); }
 
   // bottom corner, so an owned guess keeps its tick
   &--guess {
@@ -171,6 +184,10 @@
     &.is-lock {
       background: var(--qs-lock-bg);
       box-shadow: inset 0 0 0 2px var(--qs-lock-border);
+    }
+    &.is-remove {
+      background: var(--qs-remove-bg);
+      box-shadow: inset 0 0 0 2px var(--qs-remove-border);
     }
     &.is-guess {
       border-radius: 50%;

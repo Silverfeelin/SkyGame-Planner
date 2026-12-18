@@ -210,6 +210,24 @@ scenario('Already unlocked GUIDs never appear in unlock', () => {
   check('an unlocked item is not re-saved', capeBefore.unlock.length === 0 && capeBefore.counts.items === 0);
 });
 
+scenario('Removed items stay locked and are no evidence', () => {
+  const cape = poutyCape;
+  const trace = NodeHelper.trace(cape.nodes![0]);
+  const middle = trace[2];
+  const removedGuids = new Set([middle.item!.guid, ...(middle.item!.nodes ?? []).map(n => n.guid)]);
+  const unlocked = new Set([middle.guid, middle.item!.guid]);
+  const plan = run({ owned: [cape], unlocked, removed: removedGuids });
+  check('removed item and node not unlocked on the way', ![...removedGuids].some(g => plan.unlock.includes(g)), middle.item!.name);
+  check('the rest of the path is still unlocked', trace.filter(n => n !== middle).every(n => plan.unlock.includes(n.guid)));
+  check('removed node not listed on the way', !plan.onTheWay.some(w => w.nodes.includes(middle)));
+
+  const pendant = assemblyPendant;
+  const evidence = run({ unlocked: new Set([pendant.guid]), start: undefined });
+  check('an unlocked pendant is evidence', evidence.derivedStart && evidence.start === assembly, evidence.start.name);
+  const gone = run({ unlocked: new Set([pendant.guid]), removed: new Set([pendant.guid]), start: undefined });
+  check('a removed pendant is not', !gone.derivedStart && !gone.seasons.find(s => s.season === assembly)?.pendant, gone.start.name);
+});
+
 scenario('Emote levels', () => {
   const none = solveEmote(entry(angry), new Set());
   check('nothing picked: none', onLevels(none) === '', onLevels(none));
@@ -225,6 +243,9 @@ scenario('Emote levels', () => {
 
   const locked = solveEmote(entry(angry, [], [3]), new Set());
   check('locked level 3 turns on 1', onLevels(locked) === '1,3' && locked.levels[2].why === 'Already unlocked');
+
+  const removed = solveEmote({ ...entry(angry, [], [1, 3]), removed: new Set([1]) }, new Set([poutyCape.guid]));
+  check('removed level 1 stays off under level 3 and an owned item', onLevels(removed) === '3', onLevels(removed));
 
   const tiered = solveEmote(entry(breakDance, [[4, true]]), new Set());
   check('tiered emote: no prerequisites', onLevels(tiered) === '4', onLevels(tiered));
