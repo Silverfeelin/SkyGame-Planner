@@ -1,7 +1,7 @@
 /**
  * The contents of this file are based on the original work by Plutoy (https://github.com/PlutoyDev).
  * Very slight modifications were made to be able to use the code in this project.
- * Synced with upstream commit a91bb5fc49b97edf316c0aa3568dd90574e77f04 (2026-12-08).
+ * Synced with upstream commit 77c0f83 (2026-12-14).
  * Sources:
  * - https://raw.githubusercontent.com/PlutoyDev/sky-shards/production/src/data/shard.ts
  * - https://github.com/PlutoyDev/sky-shards/blob/production/src/i18n/en.json
@@ -82,10 +82,10 @@ const shardsInfo = [
     maps: ['prairie.cave', 'forest.end', 'valley.dreams', 'wasteland.graveyard', 'vault.jelly'],
     defRewardAC: 2,
     startOffsets: [
-      Duration.fromObject({ hours: 1, minutes: 30 }),
-      Duration.fromObject({ hours: 7, minutes: 30 }),
-      Duration.fromObject({ hours: 13, minutes: 30 }),
-      Duration.fromObject({ hours: 19, minutes: 30 }),
+      Duration.fromObject({ hours: 1, minutes: 40 }),
+      Duration.fromObject({ hours: 7, minutes: 40 }),
+      Duration.fromObject({ hours: 13, minutes: 40 }),
+      Duration.fromObject({ hours: 19, minutes: 40 }),
     ],
     endOffset: redShardEndOffset,
   },
