@@ -124,7 +124,7 @@ const rotations: IRotations = [
   ],
   [
     { guid: 'PRSX9s-tGz', c: 40 },
-    { guid: 't3D6CbSY-E', c: 9 },
+    { guid: '57ffOZtCzl', c: 9 },
     { guid: 'Kuo5r3BpFu', ac: 6 },
     { guid: 'srZq8IciYN', c: 80 }
   ],
