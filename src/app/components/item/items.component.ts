@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { AgGridAngular } from 'ag-grid-angular';
-import { ColDef, GridApi, GridReadyEvent } from 'ag-grid-community';
+import { ColDef, GridApi, GridReadyEvent, RowClassRules } from 'ag-grid-community';
 import { getAgTheme } from '@app/components/grid/ag-grid-theme';
 import { AgSetFilterComponent } from '@app/components/grid/filters/ag-set-filter/ag-set-filter.component';
 import { AgItemIconRendererComponent } from '@app/components/grid/renderers/ag-item-icon-renderer/ag-item-icon-renderer.component';
@@ -40,6 +40,11 @@ export class ItemsComponent {
   theme = getAgTheme();
   readonly rowData = signal<any[]>([]);
   api?: GridApi;
+
+  private _highlightedGuid?: string;
+  readonly rowClassRules: RowClassRules = {
+    'is-highlighted': p => !!p.data && p.data.item.guid === this._highlightedGuid
+  };
 
   colDefs: ColDef[] = [
     { field: 'nr', headerName: '#', width: 90, filter: 'agNumberColumnFilter', initialSort: 'asc', sortingOrder: ['asc', 'desc'] },
@@ -83,7 +88,12 @@ export class ItemsComponent {
     this.totalCount = signal(this._items.length);
     this.unlockedCount = computed(() => this._items.filter(i => i.unlocked).length);
 
-    this._route.queryParamMap.subscribe(() => this.applyQueryFilters());
+    this._route.queryParamMap.subscribe(q => {
+      this._highlightedGuid = q.get('item')?.trim() || undefined;
+      this.applyQueryFilters();
+      this.api?.redrawRows();
+      this.scrollToHighlighted();
+    });
   }
 
   onGridReady(evt: GridReadyEvent<any, any>): void {
@@ -92,7 +102,15 @@ export class ItemsComponent {
   }
 
   onFirstDataRendered(): void {
+    this.scrollToHighlighted();
     void document.fonts.ready.then(() => this.fitSpiritColumn());
+  }
+
+  private scrollToHighlighted(): void {
+    if (!this._highlightedGuid) { return; }
+    this.api?.forEachNodeAfterFilterAndSort(node => {
+      if (node.data.item.guid === this._highlightedGuid) { this.api!.ensureNodeVisible(node, 'middle'); }
+    });
   }
 
   getRowHeight = (): number => 48;
@@ -116,13 +134,6 @@ export class ItemsComponent {
     if (!this.api) { return; }
     const q = this._route.snapshot.queryParamMap;
     const model: { [field: string]: unknown } = {};
-
-    // The item guid is resolved to a name filter so the filter stays visible and editable in the grid.
-    const guid = q.get('item')?.trim();
-    const name = guid ? (this._dataService.guidMap.get(guid) as IItem | undefined)?.name : undefined;
-    if (name) {
-      model['name'] = { filterType: 'text', type: 'equals', filter: name };
-    }
 
     const favourite = this.parseBool(q.get('favourite'));
     if (favourite !== undefined) {

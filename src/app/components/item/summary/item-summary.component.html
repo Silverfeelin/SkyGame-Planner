@@ -149,6 +149,11 @@
         <mat-icon>search</mat-icon> Find item
       </a>
     }
+    @if (navGrid(); as grid) {
+      <a class="atmos-summary__action" [routerLink]="grid.route" [queryParams]="grid.extras?.queryParams">
+        <mat-icon>grid_view</mat-icon> Show in item grid
+      </a>
+    }
     @if (navList(); as list) {
       <a class="atmos-summary__action" [routerLink]="list.route" [queryParams]="list.extras?.queryParams">
         <mat-icon>list</mat-icon> Show in item list

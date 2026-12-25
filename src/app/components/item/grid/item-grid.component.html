@@ -5,7 +5,7 @@
 </header>
 
 <div class="atmos-item-grid__split" [class.has-panel]="panelLayout()">
-  <app-item-grid-layout [items]="items" [itemTemplate]="iconTpl" [narrow]="panelLayout()"
+  <app-item-grid-layout [items]="items" [itemTemplate]="iconTpl" [narrow]="panelLayout()" [pinnedItem]="linkedItem"
     (shownItemsChanged)="shownItems.set($event)"/>
 
   @if (selected(); as item) {
@@ -16,6 +16,8 @@
 <ng-template #iconTpl let-item>
   <a class="atmos-item-grid__item atmos-tile"
      [class.is-locked]="!item.unlocked"
+     [class.is-highlighted]="item.guid === highlighted()"
+     [attr.aria-current]="item.guid === highlighted() || null"
      [href]="'/item/' + item.guid"
      (click)="tip.close(); openItem($event, item)"
      [skyTooltip]="item.name" #tip="skyTooltip" [attr.aria-label]="item.name">

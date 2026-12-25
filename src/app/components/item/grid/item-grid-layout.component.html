@@ -46,16 +46,16 @@
                          (matchedChange)="onMatchedChange($event)"
                          (hideRequested)="toggleFilters($event)"/>
 
-      @if (!activeItems().length) {
+      @if (!matchedCount()) {
         <p class="atmos-item-grid__summary">
           No {{ activeCategory().type | itemType:true | lowercase }} match the selected filters.
         </p>
       } @else if (isFiltered()) {
         <p class="atmos-item-grid__summary">
-          @if (activeItems().length === 1) {
+          @if (matchedCount() === 1) {
             There is <b>1</b> {{ activeCategory().type | itemType | lowercase }}
           } @else {
-            There are <b>{{ activeItems().length }}</b> {{ activeCategory().type | itemType:true | lowercase }}
+            There are <b>{{ matchedCount() }}</b> {{ activeCategory().type | itemType:true | lowercase }}
           }
           <span class="atmos-item-grid__summary-total">(out of {{ categoryItems().length }})</span> matching the selected filters.
         </p>

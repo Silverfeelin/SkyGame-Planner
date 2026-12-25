@@ -18,6 +18,12 @@
     &:hover { background: var(--atmos-tile-bg-unlocked-hover); }
   }
 
+  // An outline, since the opaque icon covers an inset ring.
+  &.is-highlighted {
+    outline: 2px solid var(--atmos-highlight);
+    outline-offset: 2px;
+  }
+
   // Only the artwork dims; the subicons stay readable on a locked item.
   &.is-locked .item-icon {
     opacity: 0.35;

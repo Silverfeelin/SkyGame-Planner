@@ -13,6 +13,6 @@
 
 <div class="atmos-card atmos-items__grid-card">
   <ag-grid-angular gridFilterShortcut="name" [rowData]="rowData()" [columnDefs]="colDefs" [theme]="theme"
-    [getRowHeight]="getRowHeight" [suppressDragLeaveHidesColumns]="true"
+    [getRowHeight]="getRowHeight" [rowClassRules]="rowClassRules" [suppressDragLeaveHidesColumns]="true"
     (gridReady)="onGridReady($event)" (firstDataRendered)="onFirstDataRendered()" />
 </div>

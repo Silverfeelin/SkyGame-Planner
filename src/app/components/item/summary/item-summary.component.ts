@@ -15,7 +15,7 @@ import { ItemSubIconsComponent, SUBICONS_ALL } from '@app/components/item/icon/s
 import { WikiLinkComponent } from '@app/components/util/wiki-link/wiki-link.component';
 import { ImageOverlayComponent } from '@app/components/layout/image-overlay/image-overlay.component';
 import { ItemTypePipe } from '@app/pipes/item-type.pipe';
-import { ITEM_GRID_CATEGORIES } from '../grid/item-grid-layout.component';
+import { ITEM_GRID_CATEGORIES, ITEM_GRID_TYPES } from '../grid/item-grid-layout.component';
 
 interface IItemGroupFact { label: string; icon: string; note: string; }
 
@@ -50,6 +50,8 @@ export class ItemSummaryComponent {
   private readonly _settingService = inject(SettingService);
 
   readonly item = input.required<IItem>();
+  /** Hosts that already show the item in the grid turn this off. */
+  readonly showGridLink = input<boolean>(true);
 
   /** Bumped when the item is favourited or toggled, since those mutate the item in place. */
   private readonly _refresh = signal(0);
@@ -59,6 +61,10 @@ export class ItemSummaryComponent {
   readonly isGoal = computed(() => this._goalService.items().includes(this.item().guid));
   readonly navSource = computed(() => NavigationHelper.getItemSource(this.item()));
   readonly navList = computed(() => NavigationHelper.getItemListLink(this.item()));
+  readonly navGrid = computed(() => {
+    const item = this.item();
+    return this.showGridLink() && ITEM_GRID_TYPES.has(item.type) ? NavigationHelper.getItemGridLink(item) : undefined;
+  });
   readonly tscUrl = computed(() => {
     const item = this.item();
     return TSC_TYPES.has(item.type)

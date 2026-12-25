@@ -16,7 +16,7 @@ export class NavigationHelper {
     };
   }
 
-  /** Gets a link to navigate to the item table, filtered to the given item. */
+  /** Gets a link to navigate to the item table, highlighting the given item. */
   static getItemListLink(item: IItem): INavigationTarget | undefined {
     return {
       route: ['/item/table'],
@@ -26,6 +26,19 @@ export class NavigationHelper {
         }
       }
     }
+  }
+
+  /** Gets a link to navigate to the item grid, highlighting the given item in its category. */
+  static getItemGridLink(item: IItem): INavigationTarget {
+    return {
+      route: ['/item/grid'],
+      extras: {
+        queryParams: {
+          type: item.type,
+          item: item.guid
+        }
+      }
+    };
   }
 
   /** Gets a link to navigates to the source of the given item (i.e. spirit). */

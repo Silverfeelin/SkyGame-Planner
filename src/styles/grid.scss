@@ -69,6 +69,10 @@
   }
 }
 
+.ag-row.is-highlighted {
+  box-shadow: inset 0 0 0 2px var(--atmos-highlight);
+}
+
 /* Emphasis for values produced by string cell renderers, which cannot use a
    component stylesheet. */
 .ag-atmos-strong {

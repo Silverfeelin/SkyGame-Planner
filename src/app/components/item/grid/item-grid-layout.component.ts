@@ -57,8 +57,11 @@ export class ItemGridLayoutComponent implements OnInit {
   /** Use the tablet layout regardless of the window, for hosts that share their width with a side panel. */
   readonly narrow = input<boolean>(false);
 
+  /** GUID of an item that stays visible when the filters would hide it. */
+  readonly pinnedItem = input<string>();
+
   readonly categoryChanged = output<ItemType>();
-  /** The items of the active category that survive the filters, in display order. */
+  /** The shown items of the active category, in display order. */
   readonly shownItemsChanged = output<ReadonlyArray<IItem>>();
 
   readonly active = signal<ItemType>(ItemType.Outfit);
@@ -92,7 +95,14 @@ export class ItemGridLayoutComponent implements OnInit {
   readonly activeItems = computed<ReadonlyArray<IItem>>(() => {
     const items = this.categoryItems();
     const matched = this._matched();
-    return matched ? items.filter(i => matched.has(i.guid)) : items;
+    const pinned = this.pinnedItem();
+    return matched ? items.filter(i => matched.has(i.guid) || i.guid === pinned) : items;
+  });
+
+  /** Excludes a pinned item that doesn't pass the filters. */
+  readonly matchedCount = computed(() => {
+    const matched = this._matched();
+    return matched ? this.categoryItems().filter(i => matched.has(i.guid)).length : this.categoryItems().length;
   });
 
   /** True while the filters narrow the pool handed to the panel. */
@@ -101,7 +111,7 @@ export class ItemGridLayoutComponent implements OnInit {
     return !!matched && matched.size !== this.items().length;
   });
 
-  readonly isFiltered = computed(() => this.activeItems().length !== this.categoryItems().length);
+  readonly isFiltered = computed(() => this.matchedCount() !== this.categoryItems().length);
   readonly activeCategory = computed(() => ITEM_GRID_CATEGORIES.find(c => c.type === this.active()) ?? this.visibleCategories()[0]);
   readonly activeUnlocked = computed(() => this.activeItems().filter(i => i.unlocked).length);
   readonly categoryCounts = computed<Map<ItemType, { unlocked: number; total: number }>>(() => {
