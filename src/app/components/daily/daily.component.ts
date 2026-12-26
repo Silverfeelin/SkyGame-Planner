@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, inject
 import { RouterLink } from '@angular/router';
 import { MatIcon } from '@angular/material/icon';
 import { DateTime } from 'luxon';
-import { IEventInstance } from 'skygame-data';
+import { IEventInstance, IRealm, ISeason } from 'skygame-data';
 import { filter } from 'rxjs';
 import { DailyHelper } from '@app/helpers/daily-helper';
 import { DateHelper } from '@app/helpers/date-helper';
@@ -67,9 +67,9 @@ export class DailyComponent implements OnInit, OnDestroy {
   private readonly _eventCheckinService = inject(EventCheckinService);
   private readonly _eventService = inject(EventService);
 
-  readonly activeSeason = DateHelper.getActive(this._dataService.seasonConfig.items);
-  readonly dailyRealm = DailyHelper.getDailyRealm(this._dataService.guidMap);
-  readonly activeEvents = this._eventCheckinService.getActiveInstances();
+  activeSeason?: ISeason;
+  dailyRealm?: IRealm;
+  activeEvents: IEventInstance[] = [];
 
   readonly tasks = DAILY_TASKS;
   readonly dailyFixed = this.tasks.filter(t => t.cadence === 'daily');
@@ -137,8 +137,6 @@ export class DailyComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this._loadState();
-    this._updateCheckin();
-    this._updateEventCheckins();
 
     this._tickInterval = window.setInterval(() => {
       this.now.set(DateTime.now());
@@ -208,6 +206,12 @@ export class DailyComponent implements OnInit, OnDestroy {
   }
 
   private _loadState(): void {
+    this.activeSeason = DateHelper.getActive(this._dataService.seasonConfig.items);
+    this.dailyRealm = DailyHelper.getDailyRealm(this._dataService.guidMap);
+    this.activeEvents = this._eventCheckinService.getActiveInstances();
+    this._updateCheckin();
+    this._updateEventCheckins();
+
     const today = DateHelper.todaySky();
     const todayKey = today.toFormat('yyyy-MM-dd');
     const weekKey = getWeeklyAnchor(today);
@@ -242,8 +246,6 @@ export class DailyComponent implements OnInit, OnDestroy {
     const s = this.state();
     if (s.dailyDate !== todayKey || s.weeklyDate < weekKey) {
       this._loadState();
-      this._updateCheckin();
-      this._updateEventCheckins();
     }
   }
 
