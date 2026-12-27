@@ -72,9 +72,18 @@ export class ToolsComponent {
       title: 'Sky Event Calendar | FM',
       imageUrl: '/assets/images/sky-event-calendar.webp',
       icon: 'calendar_month',
-      description: 'A fan-made calendar to find information about current and upcoming Sky events.',
+      description: 'A fan-made calendar by Alvenoir to find information about current and upcoming Sky events.',
       links: [
         { icon: 'open_in_new', label: 'Go to website', href: PAGES.eventCalendar.link }
+      ]
+    },
+    {
+      title: 'Sky Height Calculator',
+      imageUrl: '/assets/images/sky-height-calculator.webp',
+      icon: 'height',
+      description: 'A website by Pingubot to calculate your current height and the odds when changing your height.',
+      links: [
+        { icon: 'open_in_new', label: 'Go to website', href: 'https://skyheight.dpdns.org/en/' }
       ]
     },
     {
