@@ -122,8 +122,6 @@ export class SettingsComponent implements OnDestroy {
   handleImportJson(data: IExport): void {
     if (!data) { throw new Error('No content.'); }
     if (typeof data !== 'object') { throw new Error('Invalid content.'); }
-    if (!confirm(`You're about to overwrite your current data. This cannot be undone. Are you sure?`))
-      return;
 
     // Support old format.
     if (typeof (data as any).unlocked === 'string') {
@@ -145,7 +143,16 @@ export class SettingsComponent implements OnDestroy {
       };
     }
 
-    this._storageService.import(data.storageData || {});
+    // Even an empty backup has an unlocked string. Editor exports are also JSON.
+    if (typeof data.storageData?.unlocked !== 'string') {
+      alert('Please choose a Sky Planner data backup exported from Settings.');
+      return;
+    }
+    if (!confirm(`You're about to overwrite your current data. This cannot be undone. Are you sure?`)) {
+      return;
+    }
+
+    this._storageService.import(data.storageData);
 
     if (data.closetData) {
       localStorage.setItem('closet.hidden', JSON.stringify(data.closetData.hidden));
