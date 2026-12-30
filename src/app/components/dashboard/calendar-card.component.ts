@@ -14,6 +14,7 @@ import { ShardInfo, getShardInfo } from '@app/helpers/shard-helper';
 import { DataService } from '@app/services/data.service';
 import { EventService } from '@app/services/event.service';
 import { GoalService } from '@app/services/goal.service';
+import { SkyDateService } from '@app/services/sky-date.service';
 import { StorageService } from '@app/services/storage.service';
 import { ItemIconComponent } from '@app/components/item/icon/item-icon.component';
 import { FoldableCardComponent } from '@app/components/shared/foldable-card/foldable-card.component';
@@ -96,10 +97,9 @@ export class DashboardCalendarComponent {
   readonly SHARD_IMAGES = SHARD_IMAGES;
   readonly SKY_SHARDS_URL = SKY_SHARDS_URL;
 
-  readonly today = DateHelper.todaySky();
+  readonly today = inject(SkyDateService).today;
   private readonly _now = signal(DateTime.now());
-  readonly page = signal(0);
-  readonly selected = signal(this.today);
+  readonly selected = signal(this.today());
   readonly folded = signal(localStorage.getItem(FOLDED_KEY) === '1');
 
   readonly narrow = toSignal(
@@ -108,7 +108,7 @@ export class DashboardCalendarComponent {
   );
   readonly span = computed(() => this.narrow() ? 7 : 14);
 
-  readonly start = computed(() => this.today.startOf('week').plus({ days: this.page() * this.span() }));
+  readonly start = signal(this.today().startOf('week'));
   readonly end = computed(() => this.start().plus({ days: this.span() - 1 }));
   readonly rangeLabel = computed(() => {
     const start = this.start();
@@ -159,7 +159,7 @@ export class DashboardCalendarComponent {
       .filter((t): t is GoalTarget => !!t && (GoalHelper.isSavings(t) || !GoalHelper.limitedCurrency(t)));
 
     const result = new Map<string, Array<IGoalProjection>>();
-    for (const goal of this._goalService.project(targets, this.today).goals) {
+    for (const goal of this._goalService.project(targets, this.today()).goals) {
       if (!goal.date) { continue; }
       const key = goal.date.toISODate()!;
       result.set(key, [...(result.get(key) ?? []), goal]);
@@ -184,8 +184,8 @@ export class DashboardCalendarComponent {
       if (hasGoal) { label.push('goals affordable'); }
       return {
         date, key,
-        isToday: date.hasSame(this.today, 'day'),
-        isPast: date < this.today,
+        isToday: date.hasSame(this.today(), 'day'),
+        isPast: date < this.today(),
         isWeekend: date.weekday >= 6,
         isSelected: date.hasSame(selected, 'day'),
         shard,
@@ -235,7 +235,7 @@ export class DashboardCalendarComponent {
       }));
     return {
       date,
-      isToday: date.hasSame(this.today, 'day'),
+      isToday: date.hasSame(this.today(), 'day'),
       shard: this.getShard(date, this._now()),
       activities,
       leaving: this._leaving().get(date.toISODate()!) ?? [],
@@ -259,13 +259,13 @@ export class DashboardCalendarComponent {
   }
 
   shiftPage(offset: number): void {
-    this.page.update(page => page + offset);
+    this.start.update(start => start.plus({ days: offset * this.span() }));
     this.animateTrack([{ translate: `${Math.sign(offset) * SLIDE_IN_PX}px 0`, opacity: 0 }, { translate: '0 0', opacity: 1 }]);
   }
 
   goToToday(): void {
-    this.page.set(0);
-    this.selected.set(this.today);
+    this.start.set(this.today().startOf('week'));
+    this.selected.set(this.today());
   }
 
   onFoldedChange(folded: boolean): void {

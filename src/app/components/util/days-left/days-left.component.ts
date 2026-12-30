@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { DateTime } from 'luxon';
 import { DateHelper } from 'src/app/helpers/date-helper';
+import { SkyDateService } from 'src/app/services/sky-date.service';
 
 @Component({
     selector: 'app-days-left',
@@ -9,34 +10,32 @@ import { DateHelper } from 'src/app/helpers/date-helper';
     changeDetection: ChangeDetectionStrategy.OnPush,
     standalone: true
 })
-export class DaysLeftComponent implements OnChanges {
-  @Input() date?: DateTime;
-  @Input() start?: DateTime;
-  @Input() end?: DateTime;
+export class DaysLeftComponent {
+  private readonly _skyDateService = inject(SkyDateService);
 
-  label: string = '';
+  readonly date = input<DateTime>();
+  readonly start = input<DateTime>();
+  readonly end = input<DateTime>();
 
-  ngOnChanges(changes: SimpleChanges): void {
-    this.label = this.getLabel();
-  }
+  readonly label = computed(() => {
+    this._skyDateService.today(); // React to Sky day changes.
+    const date = this.date() ?? DateTime.now();
+    const start = this.start();
+    const end = this.end();
+    if (start && date < start) { return this.getLabelBeforeStart(date, start); }
+    if (start && !end) { return 'ongoing'; }
+    if (end && date < end) { return this.getLabelBeforeEnd(date, end); }
+    return end ? 'ended' : '';
+  });
 
-  private getLabel(): string {
-    const date = this.date ?? DateTime.now();
-    if (this.start && date < this.start) { return this.getLabelBeforeStart(date); }
-    if (this.start && !this.end) { return 'ongoing'; }
-    if (this.end && date < this.end) { return this.getLabelBeforeEnd(date); }
-    if (this.end) return 'ended';
-    return '';
-  }
-
-  private getLabelBeforeStart(date: DateTime): string {
-    const days = DateHelper.daysBetween(date, this.start!);
+  private getLabelBeforeStart(date: DateTime, start: DateTime): string {
+    const days = DateHelper.daysBetween(date, start);
     if (days === 1) { return 'tomorrow'; }
     return `in ${days} days`;
   }
 
-  private getLabelBeforeEnd(date: DateTime): string {
-    const days = DateHelper.daysBetween(date, this.end!);
+  private getLabelBeforeEnd(date: DateTime, end: DateTime): string {
+    const days = DateHelper.daysBetween(date, end);
     if (days === 1) { return 'last day'; }
     return `${days} days left`;
   }

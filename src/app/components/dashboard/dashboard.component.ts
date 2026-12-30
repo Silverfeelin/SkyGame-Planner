@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, computed, effect, inject, signal, untracked } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { filter } from 'rxjs';
@@ -12,6 +12,7 @@ import { DataService } from '@app/services/data.service';
 import { EventService } from '@app/services/event.service';
 import { DailyCheckinService } from '@app/services/daily-checkin.service';
 import { EventCheckinService } from '@app/services/event-checkin.service';
+import { SkyDateService } from '@app/services/sky-date.service';
 import { IEventInstance, IRealm, ISeason, ISpecialVisit, ISpiritTree, ITravelingSpirit } from 'skygame-data';
 import { ShardIndicatorComponent } from '@app/components/shared/shared-widgets';
 import { ClockComponent } from './clock.component';
@@ -60,11 +61,12 @@ interface IEventCard {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ClockComponent, ShardIndicatorComponent, DashboardThemePromoComponent, DashboardAnnouncementComponent, DashboardQuickStartComponent, SearchBarComponent, DashboardFavouritesComponent, DashboardCalendarComponent, FeatureCardComponent, NgTemplateOutlet, RouterLink]
 })
-export class DashboardComponent implements OnInit, OnDestroy {
+export class DashboardComponent implements OnDestroy {
   private readonly _dataService = inject(DataService);
   private readonly _eventService = inject(EventService);
   private readonly _dailyCheckinService = inject(DailyCheckinService);
   private readonly _eventCheckinService = inject(EventCheckinService);
+  private readonly _skyDateService = inject(SkyDateService);
 
   readonly season = signal<ISeason | undefined>(undefined);
   readonly upcomingSeason = signal<ISeason | undefined>(undefined);
@@ -101,7 +103,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   readonly seasonKicker = computed(() => this.formatSeasonKicker(this.season()));
 
-  readonly seasonTimeRow = computed(() => this.formatPeriod(this.season()));
+  readonly seasonTimeRow = computed(() => {
+    this._skyDateService.today();
+    return this.formatPeriod(this.season());
+  });
   readonly seasonCurrency = computed<ReadonlyArray<IFeatureCurrency>>(() => {
     const s = this.season();
     if (!s) { return []; }
@@ -121,7 +126,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
   });
 
   readonly upcomingSeasonKicker = computed(() => this.formatSeasonKicker(this.upcomingSeason()));
-  readonly upcomingSeasonTimeRow = computed(() => this.formatPeriod(this.upcomingSeason()));
+  readonly upcomingSeasonTimeRow = computed(() => {
+    this._skyDateService.today();
+    return this.formatPeriod(this.upcomingSeason());
+  });
   readonly upcomingSeasonCurrency = computed<ReadonlyArray<IFeatureCurrency>>(() => {
     const s = this.upcomingSeason();
     return s ? this.deriveSeasonCurrency(s) : [];
@@ -129,6 +137,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   /** Only links a planner for the season it can plan, see SeasonHelper.getPlannedSeason. */
   readonly upcomingSeasonLinks = computed<ReadonlyArray<IFeatureLink>>(() => {
+    this._skyDateService.today();
     const s = this.upcomingSeason();
     if (!s) { return []; }
     const links: Array<IFeatureLink> = [{ icon: 'dashboard', label: 'Overview', link: `/season/${s.guid}` }];
@@ -144,7 +153,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
   });
 
   readonly tsTitle = computed(() => this.tsIsFuture() ? 'Traveling Spirit' : (this.ts()?.spirit?.name ?? ''));
-  readonly tsTimeRow = computed(() => this.formatPeriod(this.ts()));
+  readonly tsTimeRow = computed(() => {
+    this._skyDateService.today();
+    return this.formatPeriod(this.ts());
+  });
   readonly tsBannerUrl = computed(() => this.ts()?.spirit?.imageUrl);
   readonly tsCurrency = computed<ReadonlyArray<IFeatureCurrency>>(() => {
     const t = this.ts();
@@ -166,7 +178,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
     if (!r) { return ''; }
     return r.name || r.spirits.map(s => s.spirit?.name).filter(Boolean).join(', ') || 'Special Visit';
   });
-  readonly rsTimeRow = computed(() => this.formatPeriod(this.rs()));
+  readonly rsTimeRow = computed(() => {
+    this._skyDateService.today();
+    return this.formatPeriod(this.rs());
+  });
   readonly HOME_BACKDROP = '/assets/game/realms/Home.webp';
 
   readonly rsBannerUrls = computed<ReadonlyArray<string>>(() => {
@@ -207,9 +222,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this._subs.add(this._eventService.storageChanged
       .pipe(filter(e => e.key === DailyCheckinService.key))
       .subscribe(() => this.checkedIn.set(this._dailyCheckinService.isCheckedIn())));
+
+    effect(() => {
+      this._skyDateService.today();
+      untracked(() => this.loadDay());
+    });
   }
 
-  ngOnInit(): void {
+  private loadDay(): void {
     const seasonDates = DateHelper.groupByPeriod(this._dataService.seasonConfig.items);
     this.season.set(seasonDates.active?.at(-1));
     this.upcomingSeason.set(seasonDates.future?.at(0));
