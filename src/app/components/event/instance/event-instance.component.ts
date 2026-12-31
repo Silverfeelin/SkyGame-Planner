@@ -13,7 +13,7 @@ import { DateComponent } from '@app/components/util/date/date.component';
 import { DateRangeComponent } from '@app/components/util/date-range/date-range.component';
 import { DaysLeftComponent } from '@app/components/util/days-left/days-left.component';
 import { DurationComponent } from '@app/components/util/duration/duration.component';
-import { DraftWarningComponent, IapCardComponent, ShopItemListsComponent, SpiritTreeComponent } from '@app/components/shared/shared-widgets';
+import { DraftWarningComponent, IapCardComponent, IapHeadingComponent, ShopItemListsComponent, SpiritTreeComponent } from '@app/components/shared/shared-widgets';
 import { SectionQuickActionsComponent } from '@app/components/shared/quick-actions/section-quick-actions.component';
 
 @Component({
@@ -30,6 +30,7 @@ import { SectionQuickActionsComponent } from '@app/components/shared/quick-actio
     SpiritTreeComponent,
     ShopItemListsComponent,
     IapCardComponent,
+    IapHeadingComponent,
     DraftWarningComponent,
     SectionQuickActionsComponent
   ]

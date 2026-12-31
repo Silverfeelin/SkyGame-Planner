@@ -186,7 +186,7 @@
   @if (iapShops().length) {
     <section class="atmos-card atmos-season__section">
       <header class="atmos-season__section-header">
-        <h2 class="atmos-section__title atmos-section__title--lg">In-App Purchases</h2>
+        <app-iap-heading [shops]="iapShops()" />
       </header>
       <div class="atmos-card__body">
         <div class="atmos-season__iap-grid">
