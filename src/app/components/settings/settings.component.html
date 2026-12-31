@@ -29,7 +29,7 @@
 </section>
 
 <!-- App (PWA) — only shown when the install prompt is available -->
-@if (pwaInstallPrompt) {
+@if (pwaInstallPrompt()) {
   <section class="atmos-card">
     <div class="atmos-card__body">
       <h2 class="atmos-settings__section-title"><mat-icon>apps</mat-icon> App</h2>

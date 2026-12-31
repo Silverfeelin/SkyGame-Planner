@@ -1,4 +1,3 @@
-import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { IExport } from '@app/helpers/export-helper';
 import { BroadcastService } from '@app/services/broadcast.service';
@@ -17,7 +16,6 @@ describe('Settings data import', () => {
     TestBed.configureTestingModule({
       providers: [
         SettingsComponent,
-        { provide: ChangeDetectorRef, useValue: { markForCheck: () => {} } },
         { provide: DataService, useValue: { refreshUnlocked: () => {} } },
         { provide: SettingService, useValue: {} },
         { provide: BroadcastService, useValue: {} },
