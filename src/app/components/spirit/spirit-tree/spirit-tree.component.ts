@@ -405,6 +405,20 @@ export class SpiritTreeComponent {
     this._eventService.itemFavourited.next(item);
   }
 
+  private isHeart(node: INode): boolean {
+    return node.item?.type === 'Special' && node.item.name === 'Heart';
+  }
+
+  private addExchangeCost(total: ICost, node: INode, unlock: boolean): void {
+    const heart = this.isHeart(node);
+    // A quest and a candle trade can give the same heart. Undo the original exchange.
+    const source = heart && !unlock && !node.unlocked ? node.item?.nodes?.find(n => n.unlocked) : node;
+    if (!source) { return; }
+    CostHelper.add(total, source);
+    // Received hearts count against the cost without changing the displayed price.
+    if (heart && source.c) { CostHelper.subtract(total, { h: 1 }); }
+  }
+
   private toggleNode(node: INode): void {
     const tree = this.tree();
     const item = node.item!;
@@ -431,15 +445,15 @@ export class SpiritTreeComponent {
       for (const n of nodesToUnlock) {
         if (n.item && !n.item.unlocked) {
           this._nodeService.unlock(n);
-          CostHelper.add(unlockCost, n);
+          this.addExchangeCost(unlockCost, n, true);
         }
       }
     } else {
       const nodesToLock = toggleConnected ? NodeHelper.all(node) : [node];
       for (const n of nodesToLock) {
         if (n === node || n.unlocked) {
+          this.addExchangeCost(unlockCost, n, false);
           this._nodeService.lock(n);
-          CostHelper.add(unlockCost, n);
         }
       }
     }
@@ -475,7 +489,7 @@ export class SpiritTreeComponent {
     const unlockCost = CostHelper.create();
     if (shouldUnlock) {
       itemNodes.filter(n => !n.item!.unlocked).forEach(node => {
-        CostHelper.add(unlockCost, node);
+        this.addExchangeCost(unlockCost, node, true);
         node.item!.unlocked = true;
         node.unlocked = true;
         this._storageService.addUnlocked(node.item!.guid);
@@ -484,7 +498,7 @@ export class SpiritTreeComponent {
       });
     } else {
       itemNodes.filter(n => n.item!.unlocked).forEach(node => {
-        if (node.unlocked) { CostHelper.add(unlockCost, node); }
+        if (node.unlocked || this.isHeart(node)) { this.addExchangeCost(unlockCost, node, false); }
         node.item!.unlocked = false;
         const refNodes = node.item!.nodes || [];
         refNodes.forEach(n => n.unlocked = false);
