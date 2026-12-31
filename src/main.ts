@@ -12,6 +12,7 @@ import { loadTheme } from './themes';
 import { loadThemeOverrides } from './theme-overrides';
 import { loadDataUrl } from './data-url';
 import { ModuleRegistry, AllCommunityModule } from 'ag-grid-community';
+import { listenForInstallPrompt } from './pwa';
 import { checkPages } from './app/navigation/check-pages';
 // #endregion
 
@@ -23,10 +24,7 @@ loadDataUrl();
 
 if (isDevMode()) { checkPages(routes); }
 
-addEventListener('beforeinstallprompt', evt => {
-  evt.preventDefault();
-  (window as any).pwaInstallPrompt = evt;
-});
+listenForInstallPrompt(window);
 
 ModuleRegistry.registerModules([ AllCommunityModule ]);
 
