@@ -57,6 +57,7 @@ export {
 export { RealmConstellationComponent } from '../realm/constellation/realm-constellation.component';
 
 export { IapCardComponent } from '../shop/iap-card/iap-card.component';
+export { IapHeadingComponent } from '../shop/iap-heading/iap-heading.component';
 
 export {
   ItemListComponent,

@@ -18,6 +18,7 @@ import { DurationComponent } from '@app/components/util/duration/duration.compon
 import {
   DraftWarningComponent,
   IapCardComponent,
+  IapHeadingComponent,
   ShopItemListsComponent,
   SpiritTreeComponent
 } from '@app/components/shared/shared-widgets';
@@ -37,7 +38,7 @@ interface ITreeEntry {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     RouterLink, MatIcon, LowerCasePipe, DateRangeComponent, DaysLeftComponent, DurationComponent,
-    SpiritTreeComponent, ShopItemListsComponent, IapCardComponent,
+    SpiritTreeComponent, ShopItemListsComponent, IapCardComponent, IapHeadingComponent,
     SectionQuickActionsComponent, DraftWarningComponent
   ]
 })
